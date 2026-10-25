@@ -1,0 +1,54 @@
+import { supabase } from './supabase'
+
+// Memanggil fungsi latar belakang Smith (membalas 202 segera; hasil dibaca lewat polling database)
+export async function callSmith(payload) {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  const res = await fetch('/.netlify/functions/smith-background', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok && res.status !== 202) throw new Error('Smith tidak dapat dihubungi (' + res.status + ')')
+}
+
+export async function signedUrl(bucket, path) {
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 600)
+  if (error) throw error
+  return data.signedUrl
+}
+
+export const fmtDate = (d) =>
+  new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d))
+
+export const rp = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0))
+export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+
+// Membaca jumlah rupiah: "1.500.000", "Rp1.500.000,00", "1,5 juta", "750 ribu", atau angka dari database ("2450000000.00").
+const UNIT = { miliar: 1e9, milyar: 1e9, juta: 1e6, jt: 1e6, ribu: 1e3, rb: 1e3 };
+function parseRupiah(text) {
+  const re = /(rp\.?\s*)?(\d+(?:[.,]\d+)*)\s*(miliar|milyar|juta|jt|ribu|rb)?(?![a-z0-9])/gi;
+  let best = null;
+  for (const m of String(text || '').matchAll(re)) {
+    const hasRp = !!m[1], unit = (m[3] || '').toLowerCase();
+    let n = m[2], v;
+    if (unit) {
+      if (n.includes(',')) n = n.replace(/\./g, '').replace(',', '.');
+      else if (!/\.\d{1,2}$/.test(n)) n = n.replace(/\./g, '');
+      v = parseFloat(n) * UNIT[unit];
+    } else {
+      n = n.replace(/,\d{1,2}$/, '').replace(/[.,]/g, '');
+      v = parseFloat(n);
+    }
+    const score = (unit || hasRp ? 2 : 0) + (v >= 1000 ? 1 : 0);
+    if (!best || score > best.score) best = { v, score };
+  }
+  return best && (best.score >= 2 || best.v >= 10000) ? Math.round(best.v) : null;
+}
+export function parseRp(v) {
+  if (v === '' || v == null) return null
+  if (typeof v === 'number') return v
+  const s = String(v).trim()
+  if (/^\d+(\.\d{1,2})?$/.test(s)) return Number(s)
+  return parseRupiah(/rp/i.test(s) ? s : 'Rp' + s)
+}
