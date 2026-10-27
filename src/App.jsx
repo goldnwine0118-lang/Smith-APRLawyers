@@ -6,6 +6,7 @@ import Kasus from './pages/Kasus'
 import Perpustakaan from './pages/Perpustakaan'
 import Memori from './pages/Memori'
 import Kantor from './pages/Kantor'
+import Logo from './Logo'
 
 const TABS = [
   ['obrolan', 'Obrolan'],
@@ -45,8 +46,8 @@ export default function App() {
     <div className="shell">
       <header className="top">
         <div className="brand">
-          <img src="/logo-apr.jpg" alt="APR Lawyers" />
-          <span>Smith</span>
+          <Logo className="brand-logo" />
+          <span className="brand-name">Smith<small>APR Lawyers</small></span>
         </div>
         <button className="link" onClick={() => supabase.auth.signOut()}>Keluar</button>
       </header>

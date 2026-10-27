@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 
+const MEDIA = [
+  ['/img/media-1.jpg', 'Memberi keterangan kepada awak media', 'Foto: Republika'],
+  ['/img/media-2.jpg', 'Persidangan di Pengadilan Negeri', 'Foto: Republika'],
+  ['/img/media-3.jpg', 'Mengajukan dokumen di ruang sidang', 'Foto: Tempo'],
+  ['/img/media-4.jpg', 'Berdiskusi di sela persidangan', 'Foto: Republika'],
+  ['/img/media-5.jpg', 'Keterangan pers seusai sidang', 'Dokumentasi'],
+]
+
 export default function Kantor({ profile }) {
   const owner = profile.role === 'owner'
   const [firm, setFirm] = useState(null)
@@ -45,7 +53,10 @@ export default function Kantor({ profile }) {
 
   return (
     <section className="page">
-      <h2>Kantor</h2>
+      <figure className="feature">
+        <img src="/img/kantor.jpg" alt="Tim APR Lawyers dalam rapat" />
+        <figcaption><span className="eyebrow">APR Lawyers · Counsellors at Law</span><h2>Kantor</h2></figcaption>
+      </figure>
       <form className="stack" onSubmit={saveFirm}>
         <label>Nama<input value={firm.name || ''} disabled={!owner} onChange={(e) => setFirm({ ...firm, name: e.target.value })} /></label>
         <label>Tagline<input value={firm.tagline || ''} disabled={!owner} onChange={(e) => setFirm({ ...firm, tagline: e.target.value })} /></label>
@@ -82,6 +93,13 @@ export default function Kantor({ profile }) {
           )}
         </div>
       ))}
+
+      <h3>Sorotan media</h3>
+      <div className="gallery">
+        {MEDIA.map(([src, alt, credit]) => (
+          <figure key={src}><img src={src} alt={alt} loading="lazy" /><figcaption>{alt}<span>{credit}</span></figcaption></figure>
+        ))}
+      </div>
 
       {owner && (
         <>
