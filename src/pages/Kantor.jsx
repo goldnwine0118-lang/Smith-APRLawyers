@@ -2,11 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 
 const MEDIA = [
-  ['/img/media-1.jpg', 'Memberi keterangan kepada awak media', 'Foto: Republika'],
-  ['/img/media-2.jpg', 'Persidangan di Pengadilan Negeri', 'Foto: Republika'],
-  ['/img/media-3.jpg', 'Mengajukan dokumen di ruang sidang', 'Foto: Tempo'],
-  ['/img/media-4.jpg', 'Berdiskusi di sela persidangan', 'Foto: Republika'],
-  ['/img/media-5.jpg', 'Keterangan pers seusai sidang', 'Dokumentasi'],
+  ['/img/media-1.jpg', 'Mengajukan dokumen di ruang sidang', 'Foto: Republika'],
+  ['/img/media-2.jpg', 'Menghadiri persidangan', 'Foto: Tempo'],
+  ['/img/media-3.jpg', 'Memberi keterangan kepada awak media', 'Dokumentasi'],
+  ['/img/media-4.jpg', 'Keterangan pers seusai sidang', 'Dokumentasi'],
 ]
 
 export default function Kantor({ profile }) {
@@ -54,7 +53,7 @@ export default function Kantor({ profile }) {
   return (
     <section className="page">
       <figure className="feature">
-        <img src="/img/kantor.jpg" alt="Tim APR Lawyers dalam rapat" />
+        <img src="/img/kantor.jpg" alt="Advokat APR Lawyers di ruang sidang" />
         <figcaption><span className="eyebrow">APR Lawyers · Counsellors at Law</span><h2>Kantor</h2></figcaption>
       </figure>
       <form className="stack" onSubmit={saveFirm}>

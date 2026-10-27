@@ -27,6 +27,7 @@ export default function Login() {
       <aside className="login-hero" style={{ backgroundImage: 'url(/img/hero.jpg)' }}>
         <div className="login-hero-top"><Logo caption className="hero-logo" /></div>
         <p className="login-hero-copy">Penasihat hukum yang cermat, strategis, dan tepercaya.</p>
+        <span className="photo-credit">Foto: Republika</span>
       </aside>
       <div className="login">
         <Logo className="login-mark" />
