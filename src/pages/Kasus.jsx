@@ -4,7 +4,7 @@ import { callSmith, fmtDate, rp, today, signedUrl, parseRp } from '../api'
 
 const AREAS = ['Litigasi perdata / PMH', 'Pidana', 'Korupsi', 'Korporasi & kontrak', 'Kepailitan / PKPU', 'Penagihan', 'Mediasi', 'Lainnya']
 const STATUSES = ['baru', 'berjalan', 'menunggu putusan', 'upaya hukum', 'eksekusi', 'selesai']
-const CATS = ['panjar perkara', 'materai', 'transportasi', 'akomodasi', 'saksi/ahli', 'legalisir', 'fotokopi/cetak', 'honorarium advokat', 'operasional tim pengamanan', 'konsumsi tim', 'biaya mediasi pengadilan', 'biaya mediasi di luar pengadilan', 'biaya pengiriman/kurir', 'biaya panggilan sidang/delegasi', 'biaya eksekusi', 'biaya pendaftaran gugatan/laporan', 'biaya penerjemah tersumpah', 'biaya notaris/PPAT', 'biaya survei/investigasi/penelusuran aset', 'biaya konsultan/ahli lain', 'komunikasi (pulsa/internet)', 'sewa ruang/lokasi', 'pajak/PNBP', 'lainnya']
+const CATS = ['panjar perkara', 'materai', 'transportasi', 'akomodasi', 'saksi/ahli', 'legalisir', 'fotokopi/cetak', 'biaya operasional advokat', 'operasional tim pengamanan', 'konsumsi tim', 'biaya mediasi pengadilan', 'biaya mediasi di luar pengadilan', 'biaya pengiriman/kurir', 'biaya panggilan sidang/delegasi', 'biaya eksekusi', 'biaya pendaftaran gugatan/laporan', 'biaya penerjemah tersumpah', 'biaya notaris/PPAT', 'biaya survei/investigasi/penelusuran aset', 'biaya konsultan/ahli lain', 'pajak/PNBP', 'lainnya']
 const CAT_MANUAL = '__manual__'
 const num = (v) => parseRp(v)
 
