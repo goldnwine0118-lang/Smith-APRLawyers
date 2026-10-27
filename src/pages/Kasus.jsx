@@ -4,7 +4,8 @@ import { callSmith, fmtDate, rp, today, signedUrl, parseRp } from '../api'
 
 const AREAS = ['Litigasi perdata / PMH', 'Pidana', 'Korupsi', 'Korporasi & kontrak', 'Kepailitan / PKPU', 'Penagihan', 'Mediasi', 'Lainnya']
 const STATUSES = ['baru', 'berjalan', 'menunggu putusan', 'upaya hukum', 'eksekusi', 'selesai']
-const CATS = ['panjar perkara', 'materai', 'transportasi', 'akomodasi', 'saksi/ahli', 'legalisir', 'fotokopi/cetak', 'lainnya']
+const CATS = ['panjar perkara', 'materai', 'transportasi', 'akomodasi', 'saksi/ahli', 'legalisir', 'fotokopi/cetak', 'honorarium advokat', 'operasional tim pengamanan', 'konsumsi tim', 'biaya mediasi pengadilan', 'biaya mediasi di luar pengadilan', 'biaya pengiriman/kurir', 'biaya panggilan sidang/delegasi', 'biaya eksekusi', 'biaya pendaftaran gugatan/laporan', 'biaya penerjemah tersumpah', 'biaya notaris/PPAT', 'biaya survei/investigasi/penelusuran aset', 'biaya konsultan/ahli lain', 'komunikasi (pulsa/internet)', 'sewa ruang/lokasi', 'pajak/PNBP', 'lainnya']
+const CAT_MANUAL = '__manual__'
 const num = (v) => parseRp(v)
 
 function Ringkasan({ m, reload }) {
@@ -93,7 +94,7 @@ function Progres({ m, reload }) {
 
 function Dana({ m }) {
   const [rows, setRows] = useState([])
-  const [form, setForm] = useState({ entry_type: 'pemakaian', entry_date: today(), amount: '', category: CATS[0], description: '' })
+  const [form, setForm] = useState({ entry_type: 'pemakaian', entry_date: today(), amount: '', category: CATS[0], custom_category: '', description: '' })
   const load = async () => {
     const { data } = await supabase.from('matter_funds').select('*').eq('matter_id', m.id).order('entry_date', { ascending: false }).order('created_at', { ascending: false })
     setRows(data || [])
@@ -107,8 +108,10 @@ function Dana({ m }) {
     e.preventDefault()
     const amount = num(form.amount)
     if (!amount || amount <= 0) return
-    await supabase.from('matter_funds').insert({ matter_id: m.id, entry_type: form.entry_type, entry_date: form.entry_date, amount, category: form.entry_type === 'pemakaian' ? form.category : 'titipan klien', description: form.description || null, created_by: 'atasan' })
-    setForm({ ...form, amount: '', description: '' }); load()
+    const kategori = form.category === CAT_MANUAL ? form.custom_category.trim() : form.category
+    if (form.entry_type === 'pemakaian' && !kategori) return
+    await supabase.from('matter_funds').insert({ matter_id: m.id, entry_type: form.entry_type, entry_date: form.entry_date, amount, category: form.entry_type === 'pemakaian' ? kategori : 'titipan klien', description: form.description || null, created_by: 'atasan' })
+    setForm({ ...form, amount: '', custom_category: '', description: '' }); load()
   }
   const del = async (id) => { if (confirm('Hapus catatan dana ini?')) { await supabase.from('matter_funds').delete().eq('id', id); load() } }
   return (
@@ -124,7 +127,8 @@ function Dana({ m }) {
           <label>Jenis<select value={form.entry_type} onChange={(e) => setForm({ ...form, entry_type: e.target.value })}><option value="pemakaian">Pemakaian</option><option value="titipan">Titipan dari klien</option></select></label>
           <label>Tanggal<input type="date" value={form.entry_date} onChange={(e) => setForm({ ...form, entry_date: e.target.value })} /></label>
           <label>Jumlah (Rp)<input inputMode="numeric" placeholder="mis. 1.500.000 atau 1,5 juta" required value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} /></label>
-          {form.entry_type === 'pemakaian' && <label>Kategori<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>}
+          {form.entry_type === 'pemakaian' && <label>Kategori<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{CATS.map((c) => <option key={c}>{c}</option>)}<option value={CAT_MANUAL}>Tulis jenis belanja sendiri…</option></select></label>}
+          {form.entry_type === 'pemakaian' && form.category === CAT_MANUAL && <label>Jenis belanja<input required placeholder="mis. sewa mobil, biaya foto udara" value={form.custom_category} onChange={(e) => setForm({ ...form, custom_category: e.target.value })} /></label>}
         </div>
         <input placeholder="Keterangan (untuk apa)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         <button className="primary">Catat</button>
