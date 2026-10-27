@@ -7,6 +7,7 @@ import Perpustakaan from './pages/Perpustakaan'
 import Memori from './pages/Memori'
 import Kantor from './pages/Kantor'
 import Logo from './Logo'
+import { useLang, LangSwitch } from './i18n'
 
 const TABS = [
   ['obrolan', 'Obrolan'],
@@ -17,6 +18,7 @@ const TABS = [
 ]
 
 export default function App() {
+  const { t } = useLang()
   const [session, setSession] = useState(undefined)
   const [profile, setProfile] = useState(null)
   const [tab, setTab] = useState('obrolan')
@@ -35,7 +37,7 @@ export default function App() {
 
   if (session === undefined) return <div className="splash">Smith</div>
   if (!session) return <Login />
-  if (!profile) return <div className="splash">Memuat…</div>
+  if (!profile) return <div className="splash">{t('Memuat…')}</div>
 
   const isClient = profile.role === 'client'
   const tabs = isClient ? TABS.slice(0, 1) : TABS
@@ -49,7 +51,7 @@ export default function App() {
           <Logo className="brand-logo" />
           <span className="brand-name">Smith<small>APR Lawyers</small></span>
         </div>
-        <button className="link" onClick={() => supabase.auth.signOut()}>Keluar</button>
+        <div className="row"><LangSwitch /><button className="link" onClick={() => supabase.auth.signOut()}>{t('Keluar')}</button></div>
       </header>
       <main>
         {tab === 'obrolan' && <Obrolan profile={profile} openId={openConv} onOpened={() => setOpenConv(null)} />}
@@ -61,7 +63,7 @@ export default function App() {
       {!isClient && (
         <nav className="tabs">
           {tabs.map(([k, label]) => (
-            <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
+            <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(label)}</button>
           ))}
         </nav>
       )}

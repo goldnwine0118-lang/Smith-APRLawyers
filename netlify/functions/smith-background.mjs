@@ -419,7 +419,7 @@ async function chatJob(auth, body) {
       }
       if (matterId) matterBlock = await matterContext(matterId)
     }
-    const system = buildSystem({ firm, lawyers: lawyers || [], audience, knowledgeBlock, draftsBlock, matterBlock })
+    const system = buildSystem({ firm, lawyers: lawyers || [], audience, knowledgeBlock, draftsBlock, matterBlock, lang: body.lang === 'en' ? 'en' : 'id' })
 
     if (body.job === 'analyze_matter') {
       const blocks = await matterFileBlocks(matterId)
@@ -432,7 +432,7 @@ async function chatJob(auth, body) {
       : [WEB, TOOLS.search_knowledge, TOOLS.save_knowledge, TOOLS.search_drafts, TOOLS.make_document, TOOLS.list_matters, TOOLS.get_matter, TOOLS.update_matter, TOOLS.add_progress, TOOLS.add_fund_entry, ...(matterId ? [TOOLS.save_matter_output] : [])]
     const ctx = { mode: 'chat', audience, matterId, userId: auth.user.id, saved: [], files: [] }
     let text = await runAgent({ system, messages, tools, ctx, maxTurns: body.job === 'analyze_matter' ? 24 : 14 })
-    if (!text.trim()) text = 'Maaf, saya belum berhasil menyusun jawaban. Coba kirim ulang pertanyaannya.'
+    if (!text.trim()) text = body.lang === 'en' ? 'Sorry, I could not put together an answer. Please resend the question.' : 'Maaf, saya belum berhasil menyusun jawaban. Coba kirim ulang pertanyaannya.'
     for (const f of ctx.files) text += `\n\n[[file:${f.path}|${f.name}]]`
     await supabase.from('messages').insert({ conversation_id: conv.id, role: 'assistant', content: text })
     const patch = { status: 'idle', status_note: null, updated_at: new Date().toISOString() }

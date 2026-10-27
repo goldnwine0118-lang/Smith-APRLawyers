@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { getLang } from './i18n'
 
 // Memanggil fungsi latar belakang Smith (membalas 202 segera; hasil dibaca lewat polling database)
 export async function callSmith(payload) {
@@ -7,9 +8,9 @@ export async function callSmith(payload) {
   const res = await fetch('/.netlify/functions/smith-background', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, lang: getLang() }),
   })
-  if (!res.ok && res.status !== 202) throw new Error('Smith tidak dapat dihubungi (' + res.status + ')')
+  if (!res.ok && res.status !== 202) throw new Error((getLang() === 'en' ? 'Smith cannot be reached (' : 'Smith tidak dapat dihubungi (') + res.status + ')')
 }
 
 export async function signedUrl(bucket, path) {
@@ -19,7 +20,7 @@ export async function signedUrl(bucket, path) {
 }
 
 export const fmtDate = (d) =>
-  new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d))
+  new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d))
 
 export const rp = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0))
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())

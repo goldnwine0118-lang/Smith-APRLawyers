@@ -2,7 +2,7 @@ import { todayJakarta } from './_lib.mjs'
 
 const fmtAddresses = (a = []) => a.map((x) => `- ${x.label}: ${x.text}`).join('\n')
 
-export function buildSystem({ firm, lawyers, audience, knowledgeBlock, draftsBlock, matterBlock }) {
+export function buildSystem({ firm, lawyers, audience, knowledgeBlock, draftsBlock, matterBlock, lang }) {
   const team = lawyers
     .filter((l) => l.active)
     .map((l) => `- ${l.full_name}, ${l.title || ''}${l.position ? ` (${l.position})` : ''}`)
@@ -54,9 +54,14 @@ Untuk setiap pertanyaan tentang status perkara, jadwal, goal, nilai perkara, nil
   const drafting = `MENYUSUN DOKUMEN
 Saat menyusun draft, tiru gaya kantor dari perpustakaan dan panduan gaya di memori (struktur, penomoran, pembuka-penutup, istilah). Untuk dokumen final gunakan alat make_document agar keluar sebagai Word berkop APR; sertakan penanda [ISI: ...] pada data yang belum diketahui, bukan karangan. Kop dan alamat selalu mengikuti identitas kantor di atas (alamat terbaru Jakarta dan Makassar).`
 
+  // Bahasa antarmuka pengguna; ditaruh di blok non-cache agar cache blok utama tidak terganggu.
+  const langBlock = lang === 'en'
+    ? 'LANGUAGE: The user has set the app to English. Reply to the user in clear, professional English (keep Indonesian legal terms in italics or parentheses with a short explanation where useful). Legal documents meant to be filed in Indonesian courts or sent to Indonesian counterparties (e.g. gugatan, jawaban, somasi, perjanjian) stay in formal Indonesian unless the user explicitly asks for English.'
+    : ''
+
   return [
     { type: 'text', text: [identity, truth, audience === 'client' ? voiceClient : voiceInternal, honesty, audience === 'client' ? '' : memory, audience === 'client' ? '' : matters, audience === 'client' ? '' : drafting].filter(Boolean).join('\n\n'), cache_control: { type: 'ephemeral' } },
-    { type: 'text', text: [knowledgeBlock, draftsBlock, matterBlock].filter(Boolean).join('\n\n') || 'Belum ada memori yang relevan untuk pesan ini.' },
+    { type: 'text', text: [langBlock, knowledgeBlock, draftsBlock, matterBlock].filter(Boolean).join('\n\n') || 'Belum ada memori yang relevan untuk pesan ini.' },
   ]
 }
 

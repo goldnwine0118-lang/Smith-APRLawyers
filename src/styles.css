@@ -125,3 +125,4 @@ main { flex: 1; min-height: 0; overflow-y: auto; }
 .lang { display: flex; justify-content: center; gap: 1.1rem; margin-bottom: 1.6rem; }
 .lang button { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); padding: .3rem 0; border-bottom: 1px solid transparent; }
 .lang button.on { color: var(--ink); border-bottom-color: var(--gold); }
+.top .lang { margin: 0; gap: .6rem; } .top .lang button { padding: .2rem 0; }
