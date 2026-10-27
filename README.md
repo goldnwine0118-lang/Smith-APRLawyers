@@ -4,7 +4,7 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
 ## 1. Supabase
 1. Buat proyek di supabase.com.
-2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`.
+2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, dan `supabase/03-unduhan-pembayaran.sql`.
 3. Storage: buat **tiga bucket privat**: `matter-files`, `signatures`, `outputs`. Lalu jalankan `supabase/storage.sql`.
 4. Authentication: aktifkan Email. Daftar akun pertama di aplikasi: otomatis menjadi **owner**. (Setelah itu, matikan pendaftaran bebas atau naikkan peran pengguna lain dari menu Kantor.)
 5. Catat Project URL, anon key, dan service_role key (Settings > API).
@@ -12,14 +12,20 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 ## 2. Netlify
 1. Unggah folder ini ke GitHub, lalu "Import project" di Netlify (build `npm run build`, publish `dist`, sudah diatur di `netlify.toml`).
 2. Environment variables (lihat `.env.example`): `ANTHROPIC_API_KEY`, `SMITH_MODEL` (opsional), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SMITH_INTERNAL_SECRET` (isi teks acak panjang).
-3. Deploy ulang. Fungsi `learn-daily` otomatis berjalan tiap hari 05:00 WIB (Smith belajar mandiri).
+3. Pembayaran top-up (Midtrans): isi `MIDTRANS_SERVER_KEY` (dari dashboard Midtrans > Settings > Access Keys) dan `MIDTRANS_IS_PRODUCTION` (`false` untuk uji coba sandbox, `true` untuk transaksi sungguhan). Di dashboard Midtrans > Settings > Payment > Notification URL, isi `https://<situs-anda>/.netlify/functions/payment-notify`.
+4. Deploy ulang. Fungsi `learn-daily` otomatis berjalan tiap hari 05:00 WIB (Smith belajar mandiri).
 
 ## 3. Setelah jalan
 - Menu **Kantor**: konfirmasi nomor telepon, status Hidayatullah, isi rekening kantor, unggah tanda tangan tiap advokat dan atur izin pemakaian.
 - Menu **Draft**: unggah contoh draft (.docx) agar Smith mempelajari gaya kantor.
 - Menu **Kasus**: buat kasus, unggah berkas, tekan "Pelajari & analisis".
 
+## Laporan PDF & pembayaran
+- Tab **Dana** dan **Progres** di setiap kasus punya tombol unduh laporan PDF. Owner dapat langsung mengunduh; lawyer/staf harus **minta izin**, owner menyetujui di halaman **Kasus** (kotak *Persetujuan unduhan*). Izin berlaku **sekali** dan **24 jam**, diperiksa di server. Setiap PDF mencantumkan pengunduh, penyetuju, waktu, dan nomor referensi; riwayatnya tersimpan di tabel `download_requests`.
+- Tab **Dana** > *Top-up dana*: staf membuat tautan pembayaran Midtrans dan mengirimkannya ke klien. Dana masuk otomatis ke buku dana sebagai *titipan klien* hanya setelah notifikasi Midtrans lolos verifikasi tanda tangan, status dicek ulang langsung ke Midtrans, dan jumlahnya cocok. Satu pembayaran hanya tercatat sekali. Pengembalian dana (refund) ditandai, tetapi catatan dananya disesuaikan manual.
+
 ## Catatan keamanan
+- `MIDTRANS_SERVER_KEY` dan `SUPABASE_SERVICE_ROLE_KEY` hanya disimpan di Netlify, jangan pernah diberi awalan `VITE_`.
 - Semua dokumen keluar harus ditinjau dan ditandatangani advokat. Smith menandai rujukan hukum [TERVERIFIKASI] atau [PERLU DIVERIFIKASI].
 - Jangan unggah NIK atau nomor rekening ke Memori. Bucket `signatures` hanya dibaca fungsi server.
 - Kode diperiksa dengan esbuild dan diuji di browser dengan database tiruan; build penuh (`npm install`, `vite build`) dijalankan di Netlify.

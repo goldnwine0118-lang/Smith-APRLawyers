@@ -89,6 +89,24 @@ const EN = {
   'Unggah berkas atau isi arahan terlebih dahulu.': 'Upload files or fill in instructions first.', 'Kasus: ': 'Case: ',
   'Nama perkara (mis. Gugatan PT X vs PT Y)': 'Case name (e.g. PT X v. PT Y lawsuit)', 'Nama klien': 'Client name',
   'Nilai perkara (Rp, opsional)': 'Case value (IDR, optional)', 'Goal perkara (opsional)': 'Case goal (optional)', 'Arahan awal untuk Smith (opsional)': 'Initial instructions for Smith (optional)',
+  // laporan, persetujuan, pembayaran
+  'Laporan pengeluaran': 'Expense report', 'Laporan progres & pembaruan': 'Progress & update report', 'Unduh PDF': 'Download PDF',
+  'Menyiapkan…': 'Preparing…', 'Menunggu persetujuan': 'Awaiting approval', 'Minta izin unduh': 'Request download',
+  'Disetujui. Berlaku sekali hingga {d}.': 'Approved. Valid for one download until {d}.', 'Permintaan sebelumnya ditolak.': 'Your previous request was rejected.',
+  'Alasan / untuk siapa (opsional)': 'Reason / for whom (optional)', 'Sebagai owner Anda dapat langsung mengunduh; unduhan tetap tercatat.': 'As owner you can download directly; downloads are still logged.',
+  'Permintaan Anda masih menunggu persetujuan.': 'Your request is still awaiting approval.',
+  'Izin unduh belum disetujui, sudah dipakai, atau kedaluwarsa.': 'Download permission is not approved, already used, or expired.',
+  'Laporan terunduh. Izin ini sudah terpakai; minta izin lagi untuk unduhan berikutnya.': 'Report downloaded. This permission has been used; request again for the next download.',
+  'Persetujuan unduhan': 'Download approvals', 'Tidak ada permintaan yang menunggu.': 'No pending requests.', 'Setujui': 'Approve', 'Tolak': 'Reject',
+  'Riwayat unduhan': 'Download history', 'disetujui': 'approved', 'ditolak': 'rejected', 'diunduh': 'downloaded',
+  'Top-up dana (pembayaran online)': 'Fund top-up (online payment)', 'Muat ulang': 'Refresh',
+  'Buat tautan pembayaran aman (Midtrans: transfer bank/VA, QRIS, e-wallet, kartu) lalu kirim ke klien. Dana tercatat otomatis sebagai titipan klien setelah pembayaran terverifikasi.': 'Create a secure payment link (Midtrans: bank transfer/VA, QRIS, e-wallets, cards) and send it to the client. Funds are recorded automatically as a client deposit once the payment is verified.',
+  'Buat tagihan top-up': 'Create top-up invoice', 'Nama pembayar': 'Payer name', 'Email pembayar (opsional)': 'Payer email (optional)', 'Catatan (opsional)': 'Note (optional)',
+  'Buat tautan pembayaran': 'Create payment link', 'Minimal Rp10.000.': 'Minimum Rp10,000.', 'Salin tautan': 'Copy link', 'Tersalin': 'Copied', 'Buka': 'Open',
+  'Menunggu pembayaran': 'Awaiting payment', 'Lunas': 'Paid', 'Kedaluwarsa': 'Expired', 'Dibatalkan': 'Cancelled', 'Ditolak': 'Declined', 'Gagal': 'Failed',
+  'Dikembalikan': 'Refunded', 'Dikembalikan sebagian': 'Partially refunded', 'Jumlah tidak cocok': 'Amount mismatch',
+  'Dana dikembalikan ke pembayar; sesuaikan catatan dana secara manual.': 'Funds were refunded to the payer; adjust the fund entries manually.',
+  'Terima kasih': 'Thank you', 'Pembayaran Anda sedang diverifikasi. Kantor kami akan mengonfirmasi setelah dana diterima.': 'Your payment is being verified. Our office will confirm once the funds are received.',
 }
 
 let current = (() => { try { return localStorage.getItem('lang') === 'en' ? 'en' : 'id' } catch { return 'id' } })()

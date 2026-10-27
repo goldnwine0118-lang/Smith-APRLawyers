@@ -126,3 +126,14 @@ main { flex: 1; min-height: 0; overflow-y: auto; }
 .lang button { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); padding: .3rem 0; border-bottom: 1px solid transparent; }
 .lang button.on { color: var(--ink); border-bottom-color: var(--gold); }
 .top .lang { margin: 0; gap: .6rem; } .top .lang button { padding: .2rem 0; }
+.primary.sm { padding: .45rem .85rem; font-size: .85rem; }
+.pill { display: inline-block; font-size: .7rem; letter-spacing: .04em; padding: .12rem .55rem; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink2); white-space: nowrap; }
+.pill.ok { color: var(--ok); border-color: var(--ok); } .pill.off { opacity: .7; } .pill.warn { color: var(--danger); border-color: var(--danger); }
+.pill.gold { color: var(--paper); background: var(--gold); border-color: var(--gold); }
+.report { border: 1px solid var(--rule); border-left: 2px solid var(--gold); padding: .6rem .8rem; margin: 0 0 .8rem; background: var(--card); }
+.report p { margin: .35rem 0 0; } .report form { margin-top: .5rem; }
+.approvals { border-left: 2px solid var(--gold); } .approval { display: flex; justify-content: space-between; gap: .8rem; align-items: center; padding: .55rem 0; border-top: 1px solid var(--rule); }
+.approvals details { margin-top: .5rem; } .approvals summary { cursor: pointer; }
+.topup { margin: .2rem 0 .8rem; } .topup > p { margin: .3rem 0 .6rem; } .topup .ledger:last-child { border-bottom: 0; }
+.paid { max-width: 440px; margin: 0 auto; padding: 16vh 1.4rem 2rem; text-align: center; } .paid-logo { width: 220px; margin: 0 auto 1.4rem; } .paid .lang { margin-top: 1.4rem; }
+@media (max-width: 520px) { .approval { flex-direction: column; align-items: flex-start; } }

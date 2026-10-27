@@ -35,6 +35,16 @@ export default function App() {
     supabase.from('profiles').select('*').eq('id', session.user.id).single().then(({ data }) => setProfile(data))
   }, [session])
 
+  if (new URLSearchParams(window.location.search).get('pembayaran') === 'selesai') {
+    return (
+      <div className="paid">
+        <Logo caption className="paid-logo" />
+        <h1>{t('Terima kasih')}</h1>
+        <p className="muted">{t('Pembayaran Anda sedang diverifikasi. Kantor kami akan mengonfirmasi setelah dana diterima.')}</p>
+        <LangSwitch full />
+      </div>
+    )
+  }
   if (session === undefined) return <div className="splash">Smith</div>
   if (!session) return <Login />
   if (!profile) return <div className="splash">{t('Memuat…')}</div>

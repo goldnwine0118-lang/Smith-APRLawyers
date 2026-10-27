@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { callSmith, fmtDate, rp, today, signedUrl, parseRp } from '../api'
 import { useLang, getLang } from '../i18n'
+import { LaporanButton, Persetujuan, TopUp } from './Laporan'
 
 const AREAS = ['Litigasi perdata / PMH', 'Pidana', 'Korupsi', 'Korporasi & kontrak', 'Kepailitan / PKPU', 'Penagihan', 'Mediasi', 'Lainnya']
 const STATUSES = ['baru', 'berjalan', 'menunggu putusan', 'upaya hukum', 'eksekusi', 'selesai']
@@ -53,7 +54,7 @@ function Ringkasan({ m, reload }) {
   )
 }
 
-function Progres({ m, reload }) {
+function Progres({ m, reload, profile }) {
   const { t } = useLang()
   const [rows, setRows] = useState([])
   const [form, setForm] = useState({ event_date: today(), title: '', note: '', stage: '' })
@@ -71,6 +72,7 @@ function Progres({ m, reload }) {
   const del = async (id) => { if (confirm(t('Hapus catatan ini?'))) { await supabase.from('matter_progress').delete().eq('id', id); load() } }
   return (
     <>
+      <LaporanButton m={m} kind="progres" profile={profile} />
       <form className="stack card" onSubmit={add}>
         <div className="grid2">
           <label>{t('Tanggal')}<input type="date" value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} required /></label>
@@ -95,7 +97,7 @@ function Progres({ m, reload }) {
   )
 }
 
-function Dana({ m }) {
+function Dana({ m, profile }) {
   const { t } = useLang()
   const [rows, setRows] = useState([])
   const [form, setForm] = useState({ entry_type: 'pemakaian', entry_date: today(), amount: '', category: CATS[0], custom_category: '', description: '' })
@@ -120,12 +122,14 @@ function Dana({ m }) {
   const del = async (id) => { if (confirm(t('Hapus catatan dana ini?'))) { await supabase.from('matter_funds').delete().eq('id', id); load() } }
   return (
     <>
+      <LaporanButton m={m} kind="dana" profile={profile} />
       <div className="stats">
         <div><span className="small muted">{t('Titipan klien')}</span><strong>{rp(titipan)}</strong></div>
         <div><span className="small muted">{t('Terpakai')}</span><strong>{rp(pakai)}</strong></div>
         <div className={titipan - pakai < 0 ? 'neg' : ''}><span className="small muted">{t('Saldo')}</span><strong>{rp(titipan - pakai)}</strong></div>
       </div>
       {Object.keys(per).length > 0 && <p className="small muted">{t('Pemakaian: ')}{Object.entries(per).map(([k, v]) => `${t(k)} ${rp(v)}`).join(' · ')}</p>}
+      <TopUp m={m} onPaid={load} />
       <form className="stack card" onSubmit={add}>
         <div className="grid2">
           <label>{t('Jenis')}<select value={form.entry_type} onChange={(e) => setForm({ ...form, entry_type: e.target.value })}><option value="pemakaian">{t('Pemakaian')}</option><option value="titipan">{t('Titipan dari klien')}</option></select></label>
@@ -282,8 +286,8 @@ export default function Kasus({ profile, onConversation }) {
         </div>
         {msg && <p className="error">{msg}</p>}
         {tab === 'ringkasan' && <Ringkasan m={sel} reload={reload} />}
-        {tab === 'progres' && <Progres m={sel} reload={reload} />}
-        {tab === 'dana' && <Dana m={sel} />}
+        {tab === 'progres' && <Progres m={sel} reload={reload} profile={profile} />}
+        {tab === 'dana' && <Dana m={sel} profile={profile} />}
         {tab === 'berkas' && <Berkas m={sel} busy={busy} setBusy={setBusy} setMsg={setMsg} analyze={analyze} outputs={outputs} view={view} setView={setView} files={files} reload={reload} />}
       </section>
     )
@@ -293,6 +297,7 @@ export default function Kasus({ profile, onConversation }) {
     <section className="page">
       <div className="row between"><h2>{t('Kasus')}</h2><button className="primary" onClick={() => setForm({})}>{t('Kasus baru')}</button></div>
       <p className="muted small">{t('Tanya Smith di Obrolan, mis. “Bagaimana progres perkara X dan sisa dananya?”')}</p>
+      {profile.role === 'owner' && <Persetujuan />}
       {matters.map((m) => (
         <button key={m.id} className="card row-card" onClick={() => open(m)}>
           <strong>{m.title}</strong>

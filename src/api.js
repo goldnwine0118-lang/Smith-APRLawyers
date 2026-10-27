@@ -13,11 +13,24 @@ export async function callSmith(payload) {
   if (!res.ok && res.status !== 202) throw new Error((getLang() === 'en' ? 'Smith cannot be reached (' : 'Smith tidak dapat dihubungi (') + res.status + ')')
 }
 
+// Memanggil fungsi Netlify biasa dengan token pengguna; mengembalikan Response apa adanya
+export async function callFn(name, payload) {
+  const { data } = await supabase.auth.getSession()
+  return fetch('/.netlify/functions/' + name, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session?.access_token}` },
+    body: JSON.stringify({ ...payload, lang: getLang() }),
+  })
+}
+
 export async function signedUrl(bucket, path) {
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 600)
   if (error) throw error
   return data.signedUrl
 }
+
+export const fmtDateTime = (d) =>
+  new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d))
 
 export const fmtDate = (d) =>
   new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d))
