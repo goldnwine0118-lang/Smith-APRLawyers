@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
 
@@ -21,6 +22,27 @@ export async function authenticate(req) {
 }
 
 export const isStaff = (profile) => ['owner', 'lawyer', 'staff'].includes(profile?.role)
+
+// Token untuk panggilan antar-fungsi (learn-daily -> smith-background). Diturunkan dari
+// SMITH_INTERNAL_SECRET bila ada, kalau tidak dari kunci server Supabase, jadi tidak perlu variabel tambahan.
+export function internalToken() {
+  const base = process.env.SMITH_INTERNAL_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY
+  return base ? crypto.createHmac('sha256', base).update('smith-internal-v1').digest('hex') : null
+}
+export function isInternal(req) {
+  const expected = internalToken()
+  const got = req.headers.get('x-smith-internal') || ''
+  if (!expected || got.length !== expected.length) return false
+  return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected))
+}
+
+// Kelengkapan konfigurasi server (hanya ya/tidak, tanpa nilai rahasia)
+export const configStatus = () => ({
+  server: !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY),
+  ai: !!process.env.ANTHROPIC_API_KEY,
+  payments: !!process.env.MIDTRANS_SERVER_KEY,
+  paymentsMode: process.env.MIDTRANS_IS_PRODUCTION === 'true' ? 'production' : 'sandbox',
+})
 
 export const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } })

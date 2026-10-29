@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import mammoth from 'mammoth'
 import { supabase } from '../supabase'
 import { callSmith, fmtDate } from '../api'
 import { useLang } from '../i18n'
@@ -26,7 +25,10 @@ export default function Perpustakaan() {
     for (const f of [...e.target.files]) {
       try {
         let content = ''
-        if (f.name.toLowerCase().endsWith('.docx')) content = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value
+        if (f.name.toLowerCase().endsWith('.docx')) {
+          const mammoth = (await import('mammoth')).default
+          content = (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value
+        }
         else if (/\.(txt|md)$/i.test(f.name)) content = await f.text()
         else { setMsg(f.name + ': ' + t('hanya .docx, .txt, .md. Untuk PDF, ekspor ke Word dulu.')); continue }
         const { data, error } = await supabase.from('drafts').insert({ doc_type: type, title: f.name.replace(/\.[^.]+$/, ''), content_text: content, origin: 'upload' }).select().single()

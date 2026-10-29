@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Login, { SetPassword } from './pages/Login'
-import Beranda from './pages/Beranda'
-import Obrolan from './pages/Obrolan'
-import Kasus from './pages/Kasus'
-import Perpustakaan from './pages/Perpustakaan'
-import Memori from './pages/Memori'
-import Kantor from './pages/Kantor'
+
+// Halaman setelah login dimuat terpisah agar halaman login ringan
+const Beranda = lazy(() => import('./pages/Beranda'))
+const Obrolan = lazy(() => import('./pages/Obrolan'))
+const Kasus = lazy(() => import('./pages/Kasus'))
+const Perpustakaan = lazy(() => import('./pages/Perpustakaan'))
+const Memori = lazy(() => import('./pages/Memori'))
+const Kantor = lazy(() => import('./pages/Kantor'))
 import Logo from './Logo'
 import { useLang, LangSwitch } from './i18n'
 
@@ -76,12 +78,14 @@ export default function App() {
         <div className="row"><LangSwitch /><button className="link" onClick={() => supabase.auth.signOut()}>{t('Keluar')}</button></div>
       </header>
       <main>
+        <Suspense fallback={<section className="page"><p className="muted">{t('Memuat…')}</p></section>}>
         {tab === 'beranda' && <Beranda profile={profile} onOpenMatter={goMatter} onChat={() => setTab('obrolan')} />}
         {tab === 'obrolan' && <Obrolan profile={profile} openId={openConv} onOpened={() => setOpenConv(null)} />}
         {tab === 'kasus' && <Kasus profile={profile} onConversation={goConversation} target={openMatter} onOpened={() => setOpenMatter(null)} />}
         {tab === 'perpustakaan' && <Perpustakaan />}
         {tab === 'memori' && <Memori profile={profile} />}
         {tab === 'kantor' && <Kantor profile={profile} />}
+        </Suspense>
       </main>
       {!isClient && (
         <nav className="tabs" style={{ '--n': TABS.length }}>

@@ -12,7 +12,8 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
 ## 2. Netlify
 1. Unggah folder ini ke GitHub, lalu "Import project" di Netlify (build `npm run build`, publish `dist`, sudah diatur di `netlify.toml`).
-2. Environment variables (lihat `.env.example`): `ANTHROPIC_API_KEY`, `SMITH_MODEL` (opsional), `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SMITH_INTERNAL_SECRET` (isi teks acak panjang).
+2. Environment variables (lihat `.env.example`). **Wajib**: `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret key Supabase), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Opsional: `SMITH_MODEL`, `SMITH_INTERNAL_SECRET` (bila kosong diturunkan otomatis dari kunci server). Setelah mengubah variabel, jalankan ulang deploy.
+   Owner bisa memeriksa kelengkapan konfigurasi di menu **Kantor > Status sistem** (juga muncul di Beranda bila ada yang belum diatur).
 3. Pembayaran top-up (Midtrans): isi `MIDTRANS_SERVER_KEY` (dari dashboard Midtrans > Settings > Access Keys) dan `MIDTRANS_IS_PRODUCTION` (`false` untuk uji coba sandbox, `true` untuk transaksi sungguhan). Di dashboard Midtrans > Settings > Payment > Notification URL, isi `https://<situs-anda>/.netlify/functions/payment-notify`.
 4. Deploy ulang. Fungsi `learn-daily` otomatis berjalan tiap hari 05:00 WIB (Smith belajar mandiri).
 
@@ -34,6 +35,8 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 - Tab **Dana** > *Top-up dana*: staf membuat tautan pembayaran Midtrans dan mengirimkannya ke klien. Dana masuk otomatis ke buku dana sebagai *titipan klien* hanya setelah notifikasi Midtrans lolos verifikasi tanda tangan, status dicek ulang langsung ke Midtrans, dan jumlahnya cocok. Satu pembayaran hanya tercatat sekali. Pengembalian dana (refund) ditandai, tetapi catatan dananya disesuaikan manual.
 
 ## Catatan keamanan
+- Situs mengirim header keamanan (CSP, anti-iframe, HSTS) dan cache aset dari `netlify.toml`.
+- Deploy dari GitHub: paket Netlify gratis hanya membangun commit dari anggota akun Netlify, jadi gabungkan PR dengan **squash merge** dari akun GitHub Anda.
 - `MIDTRANS_SERVER_KEY` dan `SUPABASE_SERVICE_ROLE_KEY` hanya disimpan di Netlify, jangan pernah diberi awalan `VITE_`.
 - Semua dokumen keluar harus ditinjau dan ditandatangani advokat. Smith menandai rujukan hukum [TERVERIFIKASI] atau [PERLU DIVERIFIKASI].
 - Jangan unggah NIK atau nomor rekening ke Memori. Bucket `signatures` hanya dibaca fungsi server.

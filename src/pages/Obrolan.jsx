@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase'
-import { callSmith, signedUrl } from '../api'
+import { callSmith, signedUrl, getHealth } from '../api'
 import { useLang, tr } from '../i18n'
 
 function Rich({ text }) {
@@ -55,6 +55,8 @@ export default function Obrolan({ profile, openId, onOpened }) {
   const [text, setText] = useState('')
   const [list, setList] = useState(false)
   const [err, setErr] = useState('')
+  const [ready, setReady] = useState(true)
+  useEffect(() => { getHealth().then((h) => setReady(!h || (h.server && h.ai))) }, [])
   const endRef = useRef(null)
 
   const loadConvs = async () => {
@@ -75,8 +77,17 @@ export default function Obrolan({ profile, openId, onOpened }) {
   useEffect(() => { if (current) loadMsgs(current) }, [current])
   useEffect(() => {
     if (!current || status.status !== 'working') return
-    const t = setInterval(() => loadMsgs(current), 3000)
-    return () => clearInterval(t)
+    const started = Date.now()
+    const iv = setInterval(async () => {
+      await loadMsgs(current)
+      // fungsi latar Netlify berhenti paling lama 15 menit; lewat dari itu dianggap gagal
+      if (Date.now() - started > 16 * 60 * 1000) {
+        const note = 'Smith tidak merespons. Silakan kirim ulang pesan Anda.'
+        await supabase.from('conversations').update({ status: 'error', status_note: note }).eq('id', current)
+        setStatus({ status: 'error', status_note: note })
+      }
+    }, 3000)
+    return () => clearInterval(iv)
   }, [current, status.status])
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [msgs, status.status])
 
@@ -90,6 +101,11 @@ export default function Obrolan({ profile, openId, onOpened }) {
     e?.preventDefault()
     const content = text.trim()
     if (!content || status.status === 'working') return
+    const h = await getHealth()
+    if (h && (!h.server || !h.ai)) {
+      setErr(isClient ? t('Smith sedang tidak tersedia. Silakan hubungi kantor kami secara langsung.') : t('Smith belum aktif karena konfigurasi server belum lengkap. Lihat Status sistem di Beranda atau Kantor.'))
+      return
+    }
     setErr(''); setText('')
     let id = current
     if (!id) {
@@ -121,11 +137,11 @@ export default function Obrolan({ profile, openId, onOpened }) {
       )}
       <div className="stream">
         <div className="counsel">
-          <div className="avatar" aria-hidden="true">S<i className="dot" /></div>
+          <div className="avatar" aria-hidden="true">S<i className={'dot' + (ready ? '' : ' off')} /></div>
           <div>
             <div className="cname">Smith</div>
             <div className="crole">{t('Asisten hukum digital · APR Lawyers')}</div>
-            <div className="cstat"><i className="dot sm" />{t('Tersedia sekarang')}</div>
+            <div className={'cstat' + (ready ? '' : ' off')}><i className="dot sm" />{ready ? t('Tersedia sekarang') : t('Belum aktif')}</div>
           </div>
         </div>
         {!isClient && <div className="areas">{t('Perdata & PMH · Pidana & korupsi · Korporasi & kontrak · Kepailitan & PKPU · Mediasi')}</div>}
@@ -146,7 +162,7 @@ export default function Obrolan({ profile, openId, onOpened }) {
           </article>
         ))}
         {status.status === 'working' && <div className="typing" role="status"><span /><span /><span /><em>{t(status.status_note || 'Smith sedang mengerjakan…')}</em></div>}
-        {(status.status === 'error' || err) && <div className="error">{t('Terjadi kendala: ')}{status.status_note || err}</div>}
+        {(status.status === 'error' || err) && <div className="error">{t('Terjadi kendala: ')}{t(status.status_note || err)}</div>}
         <div ref={endRef} />
       </div>
       <form className="composer" onSubmit={send}>

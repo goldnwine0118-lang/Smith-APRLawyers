@@ -117,6 +117,19 @@ const EN = {
   'Bila email terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Periksa kotak masuk Anda.': 'If the email is registered, a link to set a new password has been sent. Check your inbox.',
   'Kata sandi baru': 'New password', 'Kata sandi baru (min. 8 karakter)': 'New password (min. 8 characters)', 'Ulangi kata sandi baru': 'Repeat new password',
   'Simpan kata sandi': 'Save password', 'Kedua kata sandi tidak sama.': 'The two passwords do not match.',
+  // status sistem
+  'Status sistem': 'System status', '{n} perlu diatur': '{n} need setup', 'Semua layanan aktif': 'All services active', 'Belum aktif': 'Not active yet',
+  'Kunci server Supabase': 'Supabase server key', 'Koneksi database server': 'Server database connection', 'Kunci Anthropic (otak Smith)': 'Anthropic key (Smith’s brain)',
+  'Migrasi database 2.0': 'Database migration 2.0', 'Pembayaran Midtrans ({m})': 'Midtrans payments ({m})',
+  'Isi SUPABASE_SERVICE_ROLE_KEY di Netlify (Supabase > Project Settings > API Keys > secret key). Tanpa ini Smith, laporan PDF, dan pembayaran tidak berjalan.': 'Set SUPABASE_SERVICE_ROLE_KEY in Netlify (Supabase > Project Settings > API Keys > secret key). Without it Smith, PDF reports and payments do not work.',
+  'Kunci server Supabase ditolak. Periksa kembali nilai SUPABASE_SERVICE_ROLE_KEY di Netlify.': 'The Supabase server key was rejected. Check the SUPABASE_SERVICE_ROLE_KEY value in Netlify.',
+  'Isi ANTHROPIC_API_KEY di Netlify (console.anthropic.com > API Keys). Tanpa ini Smith tidak bisa menjawab.': 'Set ANTHROPIC_API_KEY in Netlify (console.anthropic.com > API Keys). Without it Smith cannot answer.',
+  'Jalankan supabase/03-unduhan-pembayaran.sql dan supabase/04-v2.sql di Supabase SQL Editor.': 'Run supabase/03-unduhan-pembayaran.sql and supabase/04-v2.sql in the Supabase SQL Editor.',
+  'Opsional: isi MIDTRANS_SERVER_KEY dan MIDTRANS_IS_PRODUCTION di Netlify untuk mengaktifkan top-up online.': 'Optional: set MIDTRANS_SERVER_KEY and MIDTRANS_IS_PRODUCTION in Netlify to enable online top-ups.',
+  'Setelah mengisi variabel di Netlify (Site configuration > Environment variables), jalankan ulang deploy agar perubahan aktif.': 'After setting the variables in Netlify (Site configuration > Environment variables), redeploy for the changes to take effect.',
+  'Smith sedang tidak tersedia. Silakan hubungi kantor kami secara langsung.': 'Smith is currently unavailable. Please contact our office directly.',
+  'Smith belum aktif karena konfigurasi server belum lengkap. Lihat Status sistem di Beranda atau Kantor.': 'Smith is not active yet because the server configuration is incomplete. See System status on Home or Office.',
+  'Smith tidak merespons. Silakan kirim ulang pesan Anda.': 'Smith did not respond. Please resend your message.',
 }
 
 let current = (() => { try { return localStorage.getItem('lang') === 'en' ? 'en' : 'id' } catch { return 'id' } })()

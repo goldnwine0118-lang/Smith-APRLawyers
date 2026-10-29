@@ -23,6 +23,18 @@ export async function callFn(name, payload) {
   })
 }
 
+// Status konfigurasi server (cache 60 detik). null bila endpoint tidak tersedia (mis. pratinjau lokal).
+let healthCache = null
+export async function getHealth() {
+  if (healthCache && Date.now() - healthCache.at < 60000) return healthCache.data
+  try {
+    const res = await fetch('/.netlify/functions/health', { cache: 'no-store' })
+    const data = res.ok && /json/.test(res.headers.get('content-type') || '') ? await res.json() : null
+    healthCache = { at: Date.now(), data }
+    return data
+  } catch { return null }
+}
+
 export async function signedUrl(bucket, path) {
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 600)
   if (error) throw error
