@@ -130,6 +130,7 @@ const EN = {
   'Smith sedang tidak tersedia. Silakan hubungi kantor kami secara langsung.': 'Smith is currently unavailable. Please contact our office directly.',
   'Smith belum aktif karena konfigurasi server belum lengkap. Lihat Status sistem di Beranda atau Kantor.': 'Smith is not active yet because the server configuration is incomplete. See System status on Home or Office.',
   'Smith tidak merespons. Silakan kirim ulang pesan Anda.': 'Smith did not respond. Please resend your message.',
+  'Kunci Anthropic ditolak (tidak valid atau sudah dicabut). Periksa nilai ANTHROPIC_API_KEY di Netlify, lalu jalankan ulang deploy.': 'The Anthropic key was rejected (invalid or revoked). Check the ANTHROPIC_API_KEY value in Netlify, then redeploy.',
 }
 
 let current = (() => { try { return localStorage.getItem('lang') === 'en' ? 'en' : 'id' } catch { return 'id' } })()
