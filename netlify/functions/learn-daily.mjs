@@ -1,5 +1,5 @@
 // Fungsi terjadwal: Smith belajar mandiri setiap hari (05:00 WIB = 22:00 UTC).
-import { db } from '../lib/lib.mjs'
+import { db, internalToken, configStatus } from '../lib/lib.mjs'
 
 const TOPICS = [
   'KUHP baru (UU 1/2023) dan KUHAP baru (UU 20/2025): ketentuan peralihan, praktik penerapan, dan putusan terkait',
@@ -15,6 +15,8 @@ const TOPICS = [
 ]
 
 export default async () => {
+  const cfg = configStatus()
+  if (!cfg.server || !cfg.ai) { console.error('learn-daily dilewati: konfigurasi server belum lengkap', cfg); return }
   const day = Math.floor(Date.now() / 86400000)
   const topic = TOPICS[day % TOPICS.length]
   const supabase = db()
@@ -23,7 +25,7 @@ export default async () => {
   if (!base) return
   await fetch(`${base.replace(/\/$/, '')}/.netlify/functions/smith-background`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-smith-internal': process.env.SMITH_INTERNAL_SECRET || '' },
+    headers: { 'content-type': 'application/json', 'x-smith-internal': internalToken() },
     body: JSON.stringify({ job: 'learn', topic, job_id: job?.id }),
   })
 }

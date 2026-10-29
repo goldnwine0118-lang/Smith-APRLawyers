@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { useLang } from '../i18n'
+import StatusSistem from './Status'
 
 const MEDIA = [
   ['/img/media-1.jpg', 'Mengajukan dokumen di ruang sidang', 'Foto: Republika'],
@@ -101,6 +102,8 @@ export default function Kantor({ profile }) {
           <figure key={src}><img src={src} alt={t(alt)} loading="lazy" /><figcaption>{t(alt)}<span>{t(credit)}</span></figcaption></figure>
         ))}
       </div>
+
+      {owner && <><h3>{t('Status sistem')}</h3><StatusSistem full /></>}
 
       {owner && (
         <>

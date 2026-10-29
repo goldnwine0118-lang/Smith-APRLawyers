@@ -21,7 +21,7 @@ create index if not exists download_requests_m on download_requests(matter_id, c
 create unique index if not exists download_requests_pending on download_requests(matter_id, kind, requested_by) where status = 'menunggu';
 
 -- Pemohon dan keputusan diisi database, bukan dari isian browser.
-create or replace function download_requests_guard() returns trigger language plpgsql security definer as $$
+create or replace function download_requests_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then return new; end if; -- fungsi server (service role)
   if tg_op = 'INSERT' then
@@ -40,9 +40,10 @@ begin
   end if;
   return new;
 end $$;
-drop trigger if exists download_requests_guard on download_requests;
-create trigger download_requests_guard before insert or update on download_requests
+create or replace trigger download_requests_guard before insert or update on download_requests
   for each row execute function download_requests_guard();
+-- fungsi trigger tidak perlu dipanggil langsung lewat API
+revoke execute on function download_requests_guard() from public, anon, authenticated;
 
 alter table download_requests enable row level security;
 create policy "lihat permintaan unduhan" on download_requests for select using (requested_by = auth.uid() or is_owner());

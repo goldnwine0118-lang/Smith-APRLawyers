@@ -1,6 +1,6 @@
 // Fungsi latar belakang (hingga 15 menit): obrolan, analisis kasus, belajar mandiri, belajar dari draft.
 import mammoth from 'mammoth'
-import { db, anthropic, MODEL, authenticate, isStaff, json, tierFor } from '../lib/lib.mjs'
+import { db, anthropic, MODEL, authenticate, isStaff, isInternal, json, tierFor } from '../lib/lib.mjs'
 import { buildSystem, formatKnowledge, formatDrafts } from '../lib/prompts.mjs'
 import { buildDocx } from '../lib/docx.mjs'
 
@@ -483,9 +483,7 @@ async function learnDraftJob(body) {
 export default async (req) => {
   let body
   try { body = await req.json() } catch { return json({ error: 'bad request' }, 400) }
-  const sec = process.env.SMITH_INTERNAL_SECRET
-  const internal = sec && req.headers.get('x-smith-internal') === sec
-  if (internal && body.job === 'learn') { await learnJob(body); return json({ ok: true }) }
+  if (isInternal(req) && body.job === 'learn') { await learnJob(body); return json({ ok: true }) }
 
   const auth = await authenticate(req)
   if (!auth) return json({ error: 'unauthorized' }, 401)

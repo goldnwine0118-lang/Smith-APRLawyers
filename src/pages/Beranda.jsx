@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import { fmtDate, rp, today } from '../api'
 import { useLang, tr } from '../i18n'
 import { Persetujuan } from './Laporan'
+import StatusSistem from './Status'
 
 function greet() {
   const h = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(new Date())
@@ -67,6 +68,7 @@ export default function Beranda({ profile, onOpenMatter, onChat }) {
             <div><span>{t('Tagihan menunggu')}</span><strong>{d.pending.length}</strong>{d.pending.length > 0 && <em>{rp(d.pending.reduce((a, p) => a + Number(p.amount), 0))}</em>}</div>
           </div>
 
+          {profile.role === 'owner' && <StatusSistem />}
           {profile.role === 'owner' && <Persetujuan />}
 
           {d.negative.length > 0 && (

@@ -181,3 +181,9 @@ main { flex: 1; min-height: 0; overflow-y: auto; }
   .page { padding: 1.8rem 2.2rem 3rem; max-width: 980px; }
   .feature { margin: -1.8rem -2.2rem 1.6rem; }
 }
+
+.status { border-left: 2px solid var(--ok); } .status.bad { border-left-color: var(--danger); }
+.status ul { margin: .5rem 0 .4rem; } .status li { display: flex; gap: .6rem; align-items: baseline; }
+.status .mark { flex: none; width: 1rem; text-align: center; font-weight: 700; }
+.status li.ok .mark { color: var(--ok); } .status li.bad .mark { color: var(--danger); } .status li.opt .mark { color: var(--ink2); }
+.cstat.off { color: var(--ink2); } .cstat.off .dot, .dot.off { background: var(--ink2); }
