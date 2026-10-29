@@ -131,7 +131,7 @@ function toQuery(text = '') {
 }
 
 
-const rp = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0))
+const rp = (n) => { const v = Math.round(Number(n) || 0); return (v < 0 ? '-' : '') + 'Rp' + new Intl.NumberFormat('id-ID').format(Math.abs(v)) }
 
 async function findMatter(supabase, ref, ctx) {
   const key = (ref || '').trim()

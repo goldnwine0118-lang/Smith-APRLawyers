@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { callSmith, fmtDate, rp, today, signedUrl, parseRp } from '../api'
 import { useLang, getLang } from '../i18n'
-import { LaporanButton, Persetujuan, TopUp } from './Laporan'
+import { LaporanButton, TopUp } from './Laporan'
 
 const AREAS = ['Litigasi perdata / PMH', 'Pidana', 'Korupsi', 'Korporasi & kontrak', 'Kepailitan / PKPU', 'Penagihan', 'Mediasi', 'Lainnya']
 const STATUSES = ['baru', 'berjalan', 'menunggu putusan', 'upaya hukum', 'eksekusi', 'selesai']
@@ -200,7 +200,7 @@ function Berkas({ m, busy, setBusy, setMsg, analyze, outputs, view, setView, fil
   )
 }
 
-export default function Kasus({ profile, onConversation }) {
+export default function Kasus({ profile, onConversation, target, onOpened }) {
   const { t } = useLang()
   const [matters, setMatters] = useState([])
   const [sel, setSel] = useState(null)
@@ -212,6 +212,8 @@ export default function Kasus({ profile, onConversation }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [bal, setBal] = useState({})
+  const [q, setQ] = useState('')
+  const [filter, setFilter] = useState('aktif')
 
   const load = async () => {
     const [{ data }, { data: funds }] = await Promise.all([
@@ -223,7 +225,14 @@ export default function Kasus({ profile, onConversation }) {
     setBal(b); setMatters(data || [])
     return data || []
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load().then((d) => {
+      if (!target) return
+      const m = d.find((x) => x.id === target.id)
+      if (m) { open(m); if (target.sub) setTab(target.sub) }
+      onOpened?.()
+    })
+  }, [target?.id])
 
   async function open(m, keepTab) {
     setSel(m); setView(null); if (!keepTab) setTab('ringkasan')
@@ -253,6 +262,11 @@ export default function Kasus({ profile, onConversation }) {
     setBusy(false)
     onConversation(conv.id)
   }
+
+  const needle = q.trim().toLowerCase()
+  const shown = matters.filter((m) =>
+    (filter === 'semua' || (filter === 'selesai') === (m.status === 'selesai')) &&
+    (!needle || [m.title, m.client_name, m.case_number, m.opposing_party].some((v) => (v || '').toLowerCase().includes(needle))))
 
   if (form) {
     return (
@@ -297,8 +311,15 @@ export default function Kasus({ profile, onConversation }) {
     <section className="page">
       <div className="row between"><h2>{t('Kasus')}</h2><button className="primary" onClick={() => setForm({})}>{t('Kasus baru')}</button></div>
       <p className="muted small">{t('Tanya Smith di Obrolan, mis. “Bagaimana progres perkara X dan sisa dananya?”')}</p>
-      {profile.role === 'owner' && <Persetujuan />}
-      {matters.map((m) => (
+      <div className="filters">
+        <input type="search" placeholder={t('Cari nama perkara, klien, atau nomor…')} value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="chips">
+          {[['aktif', 'Aktif'], ['selesai', 'Selesai'], ['semua', 'Semua']].map(([k, l]) => (
+            <button key={k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{t(l)}</button>
+          ))}
+        </div>
+      </div>
+      {shown.map((m) => (
         <button key={m.id} className="card row-card" onClick={() => open(m)}>
           <strong>{m.title}</strong>
           <span className="muted small">{[m.client_name, m.stage || t(m.status), m.case_value ? t('nilai ') + rp(m.case_value) : null].filter(Boolean).join(' · ')}</span>
@@ -306,6 +327,7 @@ export default function Kasus({ profile, onConversation }) {
         </button>
       ))}
       {!matters.length && <p className="muted">{t('Belum ada kasus. Buat kasus, unggah berkasnya, lalu minta Smith mempelajarinya.')}</p>}
+      {matters.length > 0 && !shown.length && <p className="muted">{t('Tidak ada kasus yang cocok.')}</p>}
     </section>
   )
 }

@@ -35,7 +35,7 @@ const MAP = { '−': '-', '–': '-', '—': '-', '‘': "'", '’': "'", '“':
 const clean = (s) => String(s ?? '').replace(/[−–—‘’“”…• →←]/g, (c) => MAP[c])
   .replace(/\r/g, '').replace(/\t/g, ' ').replace(/[^\n\x20-\x7e\xa1-\xff]/gu, '').replace(/ {2,}/g, ' ')
 
-export const rp = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0))
+export const rp = (n) => { const v = Math.round(Number(n) || 0); return (v < 0 ? '-' : '') + 'Rp' + new Intl.NumberFormat('id-ID').format(Math.abs(v)) }
 const fdate = (d, lang) => d ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d)) : '-'
 const fstamp = (d, lang) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }).format(d) + ' WIB'
 

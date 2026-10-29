@@ -35,7 +35,7 @@ export const fmtDateTime = (d) =>
 export const fmtDate = (d) =>
   new Intl.DateTimeFormat(getLang() === 'en' ? 'en-GB' : 'id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d))
 
-export const rp = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0))
+export const rp = (n) => { const v = Math.round(Number(n) || 0); return (v < 0 ? '-' : '') + 'Rp' + new Intl.NumberFormat('id-ID').format(Math.abs(v)) }
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
 
 // Membaca jumlah rupiah: "1.500.000", "Rp1.500.000,00", "1,5 juta", "750 ribu", atau angka dari database ("2450000000.00").

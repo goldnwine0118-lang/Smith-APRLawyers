@@ -107,6 +107,16 @@ const EN = {
   'Dikembalikan': 'Refunded', 'Dikembalikan sebagian': 'Partially refunded', 'Jumlah tidak cocok': 'Amount mismatch',
   'Dana dikembalikan ke pembayar; sesuaikan catatan dana secara manual.': 'Funds were refunded to the payer; adjust the fund entries manually.',
   'Terima kasih': 'Thank you', 'Pembayaran Anda sedang diverifikasi. Kantor kami akan mengonfirmasi setelah dana diterima.': 'Your payment is being verified. Our office will confirm once the funds are received.',
+  // 2.0
+  'Beranda': 'Home', 'Tanyakan sesuatu kepada Smith…': 'Ask Smith anything…', 'Kasus aktif': 'Active cases', 'Agenda 14 hari': 'Agenda, next 14 days',
+  'Saldo dana seluruh perkara': 'Total fund balance', 'Tagihan menunggu': 'Pending invoices', 'Saldo minus': 'Negative balance',
+  'Agenda sidang & kegiatan': 'Hearings & agenda', 'Belum ada agenda. Isi “Agenda berikutnya” di ringkasan kasus.': 'No agenda yet. Fill in “Next agenda” in the case summary.',
+  'Progres terbaru': 'Latest progress', 'lewat {n} hari': '{n} days overdue', 'hari ini': 'today', 'besok': 'tomorrow', '{n} hari lagi': 'in {n} days',
+  'Cari nama perkara, klien, atau nomor…': 'Search case name, client, or number…', 'Aktif': 'Active', 'Selesai': 'Closed', 'Tidak ada kasus yang cocok.': 'No matching cases.',
+  'Salin': 'Copy', 'Lupa kata sandi?': 'Forgot password?', 'Kirim tautan reset': 'Send reset link',
+  'Bila email terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Periksa kotak masuk Anda.': 'If the email is registered, a link to set a new password has been sent. Check your inbox.',
+  'Kata sandi baru': 'New password', 'Kata sandi baru (min. 8 karakter)': 'New password (min. 8 characters)', 'Ulangi kata sandi baru': 'Repeat new password',
+  'Simpan kata sandi': 'Save password', 'Kedua kata sandi tidak sama.': 'The two passwords do not match.',
 }
 
 let current = (() => { try { return localStorage.getItem('lang') === 'en' ? 'en' : 'id' } catch { return 'id' } })()

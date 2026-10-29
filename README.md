@@ -1,12 +1,13 @@
-# Smith · APR Lawyers
+# Smith 2.0 · APR Lawyers
 
 Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
 ## 1. Supabase
 1. Buat proyek di supabase.com.
-2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, dan `supabase/03-unduhan-pembayaran.sql`.
+2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, `supabase/03-unduhan-pembayaran.sql`, dan `supabase/04-v2.sql`.
 3. Storage: buat **tiga bucket privat**: `matter-files`, `signatures`, `outputs`. Lalu jalankan `supabase/storage.sql`.
-4. Authentication: aktifkan Email. Daftar akun pertama di aplikasi: otomatis menjadi **owner**. (Setelah itu, matikan pendaftaran bebas atau naikkan peran pengguna lain dari menu Kantor.)
+4. Authentication: aktifkan Email. Di *URL Configuration*, isi **Site URL** dengan alamat situs Netlify Anda (dibutuhkan untuk tautan lupa kata sandi).
+   Daftar akun pertama di aplikasi: otomatis menjadi **owner**. (Setelah itu, matikan pendaftaran bebas atau naikkan peran pengguna lain dari menu Kantor.)
 5. Catat Project URL, anon key, dan service_role key (Settings > API).
 
 ## 2. Netlify
@@ -19,6 +20,14 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 - Menu **Kantor**: konfirmasi nomor telepon, status Hidayatullah, isi rekening kantor, unggah tanda tangan tiap advokat dan atur izin pemakaian.
 - Menu **Draft**: unggah contoh draft (.docx) agar Smith mempelajari gaya kantor.
 - Menu **Kasus**: buat kasus, unggah berkas, tekan "Pelajari & analisis".
+
+## Yang baru di 2.0
+- **Beranda**: agenda sidang (terlambat, hari ini, mendatang), saldo dana seluruh perkara, tagihan menunggu, peringatan saldo minus, progres terbaru, dan persetujuan unduhan untuk owner.
+- **Kasus**: pencarian (nama, klien, nomor, pihak lawan) dan filter Aktif/Selesai/Semua; bisa dibuka langsung dari Beranda.
+- **Lupa kata sandi** di halaman login.
+- **Tampilan desktop** dengan menu samping; **bisa dipasang di HP** (Tambahkan ke Layar Utama).
+- Tombol **Salin** di setiap jawaban Smith.
+- **Keamanan**: pesan berperan Smith hanya bisa ditulis server; klien tidak bisa menautkan percakapan ke perkara (`04-v2.sql`).
 
 ## Laporan PDF & pembayaran
 - Tab **Dana** dan **Progres** di setiap kasus punya tombol unduh laporan PDF. Owner dapat langsung mengunduh; lawyer/staf harus **minta izin**, owner menyetujui di halaman **Kasus** (kotak *Persetujuan unduhan*). Izin berlaku **sekali** dan **24 jam**, diperiksa di server. Setiap PDF mencantumkan pengunduh, penyetuju, waktu, dan nomor referensi; riwayatnya tersimpan di tabel `download_requests`.

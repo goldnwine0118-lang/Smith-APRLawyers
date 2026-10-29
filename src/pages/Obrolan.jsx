@@ -28,6 +28,18 @@ function Rich({ text }) {
   )
 }
 
+function CopyBtn({ text }) {
+  const { t } = useLang()
+  const [done, setDone] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text.replace(/\[\[file:[^\]]+\]\]/g, '').trim())
+      setDone(true); setTimeout(() => setDone(false), 1600)
+    } catch {}
+  }
+  return <button className="copy" onClick={copy}>{done ? t('Tersalin') : t('Salin')}</button>
+}
+
 function greet() {
   const h = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(new Date())
   return tr(h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam')
@@ -130,7 +142,7 @@ export default function Obrolan({ profile, openId, onOpened }) {
         {msgs.map((m) => (
           <article key={m.id} className={'msg ' + m.role}>
             <div className="who">{m.role === 'user' ? t('Anda') : 'Smith'}</div>
-            {m.role === 'assistant' ? <Rich text={m.content} /> : <p>{m.content}</p>}
+            {m.role === 'assistant' ? <><Rich text={m.content} /><CopyBtn text={m.content} /></> : <p>{m.content}</p>}
           </article>
         ))}
         {status.status === 'working' && <div className="typing" role="status"><span /><span /><span /><em>{t(status.status_note || 'Smith sedang mengerjakan…')}</em></div>}
