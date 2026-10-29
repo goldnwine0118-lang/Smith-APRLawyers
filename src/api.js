@@ -24,13 +24,20 @@ export async function callFn(name, payload) {
 }
 
 // Status konfigurasi server (cache 60 detik). null bila endpoint tidak tersedia (mis. pratinjau lokal).
-let healthCache = null
-export async function getHealth() {
-  if (healthCache && Date.now() - healthCache.at < 60000) return healthCache.data
+// deep=true mengirim token login agar server juga memeriksa validitas kunci Anthropic (khusus owner).
+const healthCache = {}
+export async function getHealth(deep = false) {
+  const k = deep ? 'deep' : 'basic'
+  if (healthCache[k] && Date.now() - healthCache[k].at < 60000) return healthCache[k].data
   try {
-    const res = await fetch('/.netlify/functions/health', { cache: 'no-store' })
+    const headers = {}
+    if (deep) {
+      const { data } = await supabase.auth.getSession()
+      if (data.session) headers.authorization = `Bearer ${data.session.access_token}`
+    }
+    const res = await fetch('/.netlify/functions/health', { cache: 'no-store', headers })
     const data = res.ok && /json/.test(res.headers.get('content-type') || '') ? await res.json() : null
-    healthCache = { at: Date.now(), data }
+    healthCache[k] = { at: Date.now(), data }
     return data
   } catch { return null }
 }
