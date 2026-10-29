@@ -1,5 +1,5 @@
-import { db, json } from './_lib.mjs'
-import { validSignature, getStatus, isPaid } from './_midtrans.mjs'
+import { db, json } from '../lib/lib.mjs'
+import { validSignature, getStatus, isPaid } from '../lib/midtrans.mjs'
 
 // Notifikasi HTTP dari Midtrans. Atur URL ini di dashboard Midtrans:
 // Settings > Payment > Notification URL = https://<situs>/.netlify/functions/payment-notify

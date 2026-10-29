@@ -1,5 +1,5 @@
-import { db, authenticate, isStaff, json } from './_lib.mjs'
-import { expenseReport, progressReport, stampTime } from './_pdf.mjs'
+import { db, authenticate, isStaff, json } from '../lib/lib.mjs'
+import { expenseReport, progressReport, stampTime } from '../lib/pdf.mjs'
 
 // Unduhan laporan perkara (PDF). Selain owner, wajib ada permintaan yang sudah disetujui owner,
 // belum kedaluwarsa (24 jam), dan belum dipakai. Setiap izin hanya untuk satu kali unduh.

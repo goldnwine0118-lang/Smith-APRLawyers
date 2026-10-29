@@ -1,4 +1,4 @@
-import { todayJakarta } from './_lib.mjs'
+import { todayJakarta } from './lib.mjs'
 
 const fmtAddresses = (a = []) => a.map((x) => `- ${x.label}: ${x.text}`).join('\n')
 

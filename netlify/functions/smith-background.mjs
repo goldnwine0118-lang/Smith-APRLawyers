@@ -1,8 +1,8 @@
 // Fungsi latar belakang (hingga 15 menit): obrolan, analisis kasus, belajar mandiri, belajar dari draft.
 import mammoth from 'mammoth'
-import { db, anthropic, MODEL, authenticate, isStaff, json, tierFor } from './_lib.mjs'
-import { buildSystem, formatKnowledge, formatDrafts } from './_prompts.mjs'
-import { buildDocx } from './_docx.mjs'
+import { db, anthropic, MODEL, authenticate, isStaff, json, tierFor } from '../lib/lib.mjs'
+import { buildSystem, formatKnowledge, formatDrafts } from '../lib/prompts.mjs'
+import { buildDocx } from '../lib/docx.mjs'
 
 const WEB = { type: 'web_search_20250305', name: 'web_search', max_uses: 20 }
 
