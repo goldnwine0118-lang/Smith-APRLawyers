@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase'
 import { callSmith, signedUrl } from '../api'
+import { useLang, tr } from '../i18n'
 
 function Rich({ text }) {
   const parts = []
@@ -27,12 +28,25 @@ function Rich({ text }) {
   )
 }
 
+function CopyBtn({ text }) {
+  const { t } = useLang()
+  const [done, setDone] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text.replace(/\[\[file:[^\]]+\]\]/g, '').trim())
+      setDone(true); setTimeout(() => setDone(false), 1600)
+    } catch {}
+  }
+  return <button className="copy" onClick={copy}>{done ? t('Tersalin') : t('Salin')}</button>
+}
+
 function greet() {
   const h = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).format(new Date())
-  return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam'
+  return tr(h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam')
 }
 
 export default function Obrolan({ profile, openId, onOpened }) {
+  const { t } = useLang()
   const isClient = profile.role === 'client'
   const [convs, setConvs] = useState([])
   const [current, setCurrent] = useState(null)
@@ -94,9 +108,9 @@ export default function Obrolan({ profile, openId, onOpened }) {
   return (
     <section className="chat">
       <div className="chat-bar">
-        {!isClient && <button className="link" onClick={() => setList(!list)}>Riwayat</button>}
-        <span className="chat-title">{convs.find((c) => c.id === current)?.title || 'Percakapan baru'}</span>
-        <button className="link" onClick={newConv}>Baru</button>
+        {!isClient && <button className="link" onClick={() => setList(!list)}>{t('Riwayat')}</button>}
+        <span className="chat-title">{convs.find((c) => c.id === current)?.title || t('Percakapan baru')}</span>
+        <button className="link" onClick={newConv}>{t('Baru')}</button>
       </div>
       {list && (
         <ul className="conv-list">
@@ -110,35 +124,35 @@ export default function Obrolan({ profile, openId, onOpened }) {
           <div className="avatar" aria-hidden="true">S<i className="dot" /></div>
           <div>
             <div className="cname">Smith</div>
-            <div className="crole">Asisten hukum digital · APR Lawyers</div>
-            <div className="cstat"><i className="dot sm" />Tersedia sekarang</div>
+            <div className="crole">{t('Asisten hukum digital · APR Lawyers')}</div>
+            <div className="cstat"><i className="dot sm" />{t('Tersedia sekarang')}</div>
           </div>
         </div>
-        {!isClient && <div className="areas">Perdata &amp; PMH · Pidana &amp; korupsi · Korporasi &amp; kontrak · Kepailitan &amp; PKPU · Mediasi</div>}
+        {!isClient && <div className="areas">{t('Perdata & PMH · Pidana & korupsi · Korporasi & kontrak · Kepailitan & PKPU · Mediasi')}</div>}
         {msgs.length === 0 && (
           <article className="msg assistant">
             <div className="who">Smith</div>
             {isClient ? (
-              <p>{greet()}. Saya Smith, asisten hukum digital APR Lawyers. Silakan ceritakan persoalan Anda; saya catat kronologinya dan teruskan ke advokat kami.</p>
+              <p>{t('{g}. Saya Smith, asisten hukum digital APR Lawyers. Silakan ceritakan persoalan Anda; saya catat kronologinya dan teruskan ke advokat kami.', { g: greet() })}</p>
             ) : (
-              <><p>{greet()}, Pak. Smith di sini.</p><p>Berkas, perkara, dana, atau strategi, silakan langsung disampaikan. Saya dengarkan dulu, lalu saya kerjakan.</p></>
+              <><p>{t('{g}, Pak. Smith di sini.', { g: greet() })}</p><p>{t('Berkas, perkara, dana, atau strategi, silakan langsung disampaikan. Saya dengarkan dulu, lalu saya kerjakan.')}</p></>
             )}
           </article>
         )}
         {msgs.map((m) => (
           <article key={m.id} className={'msg ' + m.role}>
-            <div className="who">{m.role === 'user' ? 'Anda' : 'Smith'}</div>
-            {m.role === 'assistant' ? <Rich text={m.content} /> : <p>{m.content}</p>}
+            <div className="who">{m.role === 'user' ? t('Anda') : 'Smith'}</div>
+            {m.role === 'assistant' ? <><Rich text={m.content} /><CopyBtn text={m.content} /></> : <p>{m.content}</p>}
           </article>
         ))}
-        {status.status === 'working' && <div className="typing" role="status"><span /><span /><span /><em>{status.status_note || 'Smith sedang mengerjakan…'}</em></div>}
-        {(status.status === 'error' || err) && <div className="error">Terjadi kendala: {status.status_note || err}</div>}
+        {status.status === 'working' && <div className="typing" role="status"><span /><span /><span /><em>{t(status.status_note || 'Smith sedang mengerjakan…')}</em></div>}
+        {(status.status === 'error' || err) && <div className="error">{t('Terjadi kendala: ')}{status.status_note || err}</div>}
         <div ref={endRef} />
       </div>
       <form className="composer" onSubmit={send}>
-        <textarea rows={2} value={text} placeholder="Tulis pesan…" onChange={(e) => setText(e.target.value)}
+        <textarea rows={2} value={text} placeholder={t('Tulis pesan…')} onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 800) send(e) }} />
-        <button className="primary" disabled={status.status === 'working' || !text.trim()}>Kirim</button>
+        <button className="primary" disabled={status.status === 'working' || !text.trim()}>{t('Kirim')}</button>
       </form>
     </section>
   )

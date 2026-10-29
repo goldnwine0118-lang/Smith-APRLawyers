@@ -1,13 +1,19 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from './supabase'
-import Login from './pages/Login'
+import Login, { SetPassword } from './pages/Login'
+import Beranda from './pages/Beranda'
 import Obrolan from './pages/Obrolan'
 import Kasus from './pages/Kasus'
 import Perpustakaan from './pages/Perpustakaan'
 import Memori from './pages/Memori'
 import Kantor from './pages/Kantor'
+import Logo from './Logo'
+import { useLang, LangSwitch } from './i18n'
+
+export const VERSION = '2.0'
 
 const TABS = [
+  ['beranda', 'Beranda'],
   ['obrolan', 'Obrolan'],
   ['kasus', 'Kasus'],
   ['perpustakaan', 'Draft'],
@@ -16,52 +22,73 @@ const TABS = [
 ]
 
 export default function App() {
+  const { t } = useLang()
   const [session, setSession] = useState(undefined)
   const [profile, setProfile] = useState(null)
-  const [tab, setTab] = useState('obrolan')
+  const [tab, setTab] = useState('beranda')
   const [openConv, setOpenConv] = useState(null)
+  const [openMatter, setOpenMatter] = useState(null)
+  const [recovery, setRecovery] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((e, s) => {
+      if (e === 'PASSWORD_RECOVERY') setRecovery(true)
+      setSession(s)
+    })
     return () => sub.subscription.unsubscribe()
   }, [])
 
   useEffect(() => {
     if (!session) return setProfile(null)
-    supabase.from('profiles').select('*').eq('id', session.user.id).single().then(({ data }) => setProfile(data))
+    supabase.from('profiles').select('*').eq('id', session.user.id).single().then(({ data }) => {
+      setProfile(data)
+      if (data?.role === 'client') setTab('obrolan')
+    })
   }, [session])
 
+  if (new URLSearchParams(window.location.search).get('pembayaran') === 'selesai') {
+    return (
+      <div className="paid">
+        <Logo caption className="paid-logo" />
+        <h1>{t('Terima kasih')}</h1>
+        <p className="muted">{t('Pembayaran Anda sedang diverifikasi. Kantor kami akan mengonfirmasi setelah dana diterima.')}</p>
+        <LangSwitch full />
+      </div>
+    )
+  }
   if (session === undefined) return <div className="splash">Smith</div>
+  if (recovery && session) return <SetPassword onDone={() => setRecovery(false)} />
   if (!session) return <Login />
-  if (!profile) return <div className="splash">Memuat…</div>
+  if (!profile) return <div className="splash">{t('Memuat…')}</div>
 
   const isClient = profile.role === 'client'
-  const tabs = isClient ? TABS.slice(0, 1) : TABS
-
   const goConversation = (id) => { setOpenConv(id); setTab('obrolan') }
+  const goMatter = (id, sub) => { setOpenMatter({ id, sub }); setTab('kasus') }
 
   return (
-    <div className="shell">
+    <div className={'shell' + (isClient ? ' solo' : '')}>
       <header className="top">
         <div className="brand">
-          <img src="/logo-apr.jpg" alt="APR Lawyers" />
-          <span>Smith</span>
+          <Logo className="brand-logo" />
+          <span className="brand-name">Smith<small>APR Lawyers</small></span>
         </div>
-        <button className="link" onClick={() => supabase.auth.signOut()}>Keluar</button>
+        <div className="row"><LangSwitch /><button className="link" onClick={() => supabase.auth.signOut()}>{t('Keluar')}</button></div>
       </header>
       <main>
+        {tab === 'beranda' && <Beranda profile={profile} onOpenMatter={goMatter} onChat={() => setTab('obrolan')} />}
         {tab === 'obrolan' && <Obrolan profile={profile} openId={openConv} onOpened={() => setOpenConv(null)} />}
-        {tab === 'kasus' && <Kasus profile={profile} onConversation={goConversation} />}
+        {tab === 'kasus' && <Kasus profile={profile} onConversation={goConversation} target={openMatter} onOpened={() => setOpenMatter(null)} />}
         {tab === 'perpustakaan' && <Perpustakaan />}
         {tab === 'memori' && <Memori profile={profile} />}
         {tab === 'kantor' && <Kantor profile={profile} />}
       </main>
       {!isClient && (
-        <nav className="tabs">
-          {tabs.map(([k, label]) => (
-            <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
+        <nav className="tabs" style={{ '--n': TABS.length }}>
+          {TABS.map(([k, label]) => (
+            <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(label)}</button>
           ))}
+          <span className="version">Smith {VERSION}</span>
         </nav>
       )}
     </div>

@@ -1,10 +1,10 @@
 // Fungsi latar belakang (hingga 15 menit): obrolan, analisis kasus, belajar mandiri, belajar dari draft.
 import mammoth from 'mammoth'
-import { db, anthropic, MODEL, authenticate, isStaff, json, tierFor } from './_lib.mjs'
-import { buildSystem, formatKnowledge, formatDrafts } from './_prompts.mjs'
-import { buildDocx } from './_docx.mjs'
+import { db, anthropic, MODEL, authenticate, isStaff, json, tierFor } from '../lib/lib.mjs'
+import { buildSystem, formatKnowledge, formatDrafts } from '../lib/prompts.mjs'
+import { buildDocx } from '../lib/docx.mjs'
 
-const WEB = { type: 'web_search_20250305', name: 'web_search', max_uses: 8 }
+const WEB = { type: 'web_search_20250305', name: 'web_search', max_uses: 20 }
 
 const TOOLS = {
   search_knowledge: {
@@ -131,7 +131,7 @@ function toQuery(text = '') {
 }
 
 
-const rp = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0))
+const rp = (n) => { const v = Math.round(Number(n) || 0); return (v < 0 ? '-' : '') + 'Rp' + new Intl.NumberFormat('id-ID').format(Math.abs(v)) }
 
 async function findMatter(supabase, ref, ctx) {
   const key = (ref || '').trim()
@@ -419,7 +419,7 @@ async function chatJob(auth, body) {
       }
       if (matterId) matterBlock = await matterContext(matterId)
     }
-    const system = buildSystem({ firm, lawyers: lawyers || [], audience, knowledgeBlock, draftsBlock, matterBlock })
+    const system = buildSystem({ firm, lawyers: lawyers || [], audience, knowledgeBlock, draftsBlock, matterBlock, lang: body.lang === 'en' ? 'en' : 'id' })
 
     if (body.job === 'analyze_matter') {
       const blocks = await matterFileBlocks(matterId)
@@ -432,7 +432,7 @@ async function chatJob(auth, body) {
       : [WEB, TOOLS.search_knowledge, TOOLS.save_knowledge, TOOLS.search_drafts, TOOLS.make_document, TOOLS.list_matters, TOOLS.get_matter, TOOLS.update_matter, TOOLS.add_progress, TOOLS.add_fund_entry, ...(matterId ? [TOOLS.save_matter_output] : [])]
     const ctx = { mode: 'chat', audience, matterId, userId: auth.user.id, saved: [], files: [] }
     let text = await runAgent({ system, messages, tools, ctx, maxTurns: body.job === 'analyze_matter' ? 24 : 14 })
-    if (!text.trim()) text = 'Maaf, saya belum berhasil menyusun jawaban. Coba kirim ulang pertanyaannya.'
+    if (!text.trim()) text = body.lang === 'en' ? 'Sorry, I could not put together an answer. Please resend the question.' : 'Maaf, saya belum berhasil menyusun jawaban. Coba kirim ulang pertanyaannya.'
     for (const f of ctx.files) text += `\n\n[[file:${f.path}|${f.name}]]`
     await supabase.from('messages').insert({ conversation_id: conv.id, role: 'assistant', content: text })
     const patch = { status: 'idle', status_note: null, updated_at: new Date().toISOString() }
@@ -456,7 +456,7 @@ async function learnJob(body) {
 
 Tugasmu:
 1. Cek dulu search_knowledge agar tidak mengulang yang sudah ada.
-2. Dengan web_search, cari perkembangan terbaru dan hal penting yang perlu dikuasai (perubahan peraturan, putusan MK/MA, SEMA/PERMA, yurisprudensi, praktik). Utamakan sumber resmi: peraturan.go.id, JDIH, mahkamahagung.go.id, putusan3.mahkamahagung.go.id, mkri.id.
+2. Dengan web_search, cari perkembangan terbaru dan hal penting yang perlu dikuasai (perubahan peraturan, putusan MK/MA, SEMA/PERMA, yurisprudensi, praktik). Utamakan sumber resmi (peraturan.go.id, JDIH, mahkamahagung.go.id, putusan3.mahkamahagung.go.id, mkri.id), tetapi jurnal, doktrin, putusan pengadilan lain, dan pemberitaan juga boleh dipelajari; tandai tingkat sumbernya. Tidak ada topik yang dilarang bila dibutuhkan perkara.
 3. Simpan 3 sampai 6 butir paling berguna lewat save_knowledge, masing-masing dengan source_url, ringkasan akurat (nomor, tahun, pasal persis seperti sumber), dan tag. Jangan simpan dugaan.
 4. Akhiri dengan ringkasan singkat apa yang dipelajari dan apa yang masih perlu diverifikasi.`
     const ctx = { mode: 'learn', audience: 'internal', saved: [], files: [] }

@@ -1,5 +1,5 @@
 // Fungsi terjadwal: Smith belajar mandiri setiap hari (05:00 WIB = 22:00 UTC).
-import { db } from './_lib.mjs'
+import { db } from '../lib/lib.mjs'
 
 const TOPICS = [
   'KUHP baru (UU 1/2023) dan KUHAP baru (UU 20/2025): ketentuan peralihan, praktik penerapan, dan putusan terkait',
