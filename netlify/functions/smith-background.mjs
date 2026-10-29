@@ -4,7 +4,7 @@ import { db, anthropic, MODEL, authenticate, isStaff, json, tierFor } from './_l
 import { buildSystem, formatKnowledge, formatDrafts } from './_prompts.mjs'
 import { buildDocx } from './_docx.mjs'
 
-const WEB = { type: 'web_search_20250305', name: 'web_search', max_uses: 8 }
+const WEB = { type: 'web_search_20250305', name: 'web_search', max_uses: 20 }
 
 const TOOLS = {
   search_knowledge: {
@@ -456,7 +456,7 @@ async function learnJob(body) {
 
 Tugasmu:
 1. Cek dulu search_knowledge agar tidak mengulang yang sudah ada.
-2. Dengan web_search, cari perkembangan terbaru dan hal penting yang perlu dikuasai (perubahan peraturan, putusan MK/MA, SEMA/PERMA, yurisprudensi, praktik). Utamakan sumber resmi: peraturan.go.id, JDIH, mahkamahagung.go.id, putusan3.mahkamahagung.go.id, mkri.id.
+2. Dengan web_search, cari perkembangan terbaru dan hal penting yang perlu dikuasai (perubahan peraturan, putusan MK/MA, SEMA/PERMA, yurisprudensi, praktik). Utamakan sumber resmi (peraturan.go.id, JDIH, mahkamahagung.go.id, putusan3.mahkamahagung.go.id, mkri.id), tetapi jurnal, doktrin, putusan pengadilan lain, dan pemberitaan juga boleh dipelajari; tandai tingkat sumbernya. Tidak ada topik yang dilarang bila dibutuhkan perkara.
 3. Simpan 3 sampai 6 butir paling berguna lewat save_knowledge, masing-masing dengan source_url, ringkasan akurat (nomor, tahun, pasal persis seperti sumber), dan tag. Jangan simpan dugaan.
 4. Akhiri dengan ringkasan singkat apa yang dipelajari dan apa yang masih perlu diverifikasi.`
     const ctx = { mode: 'learn', audience: 'internal', saved: [], files: [] }
