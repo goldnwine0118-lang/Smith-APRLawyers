@@ -37,7 +37,7 @@ export default function Login() {
       <div className="login">
         <LangSwitch full />
         <Logo className="login-mark" />
-        <h1>Smith</h1>
+        <h1>Smith.ai</h1>
         <p className="muted">{t('Asisten hukum digital APR Lawyers')}</p>
         <form onSubmit={submit}>
           {mode === 'daftar' && <input placeholder={t('Nama lengkap')} value={name} onChange={(e) => setName(e.target.value)} required />}
@@ -52,7 +52,7 @@ export default function Login() {
           </button>
           {mode === 'masuk' && <button className="link" onClick={() => { setMode('lupa'); setMsg('') }}>{t('Lupa kata sandi?')}</button>}
         </div>
-        <p className="version-line">Smith {VERSION} · APR Lawyers</p>
+        <p className="version-line">Smith.ai {VERSION} · APR Lawyers</p>
       </div>
     </div>
   )

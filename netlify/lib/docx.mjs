@@ -192,7 +192,7 @@ export async function buildDocx({ firm, body, font = 'Times New Roman', size = 2
     ...signatureBlock(signers),
   ]
   const doc = new Document({
-    creator: 'Smith · APR Lawyers',
+    creator: 'Smith.ai · APR Lawyers',
     styles: { default: { document: { run: { font, size } } } },
     sections: [
       {
