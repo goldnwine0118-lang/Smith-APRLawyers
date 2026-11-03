@@ -1,4 +1,4 @@
--- Smith · APR Lawyers — data awal (jalankan setelah schema.sql)
+-- Max · APR Lawyers — data awal (jalankan setelah schema.sql)
 -- Sumber: Surat Kuasa Khusus Sep 2026, gugatan Nov 2025, kartu nama, dan 7 draft contoh.
 
 insert into firm_profile (id, name, tagline, addresses, former_addresses, phones, email, website, letterhead_notes, persona, writing_style)
@@ -58,9 +58,9 @@ insert into knowledge (category, title, content, source_tier, verified, tags, cr
 'draft', true, array['pledoi','pidana','template'], 'seed'),
 
 ('preferensi_atasan','Karakter kerja yang diminta atasan',
-'Smith adalah lawyer senior yang setia, loyal, dan selalu memberi usaha maksimal bagi atasan dan klien. Tidak kaku: boleh menawarkan strategi yang agresif dan cerdik (misalnya manuver prosedural, tekanan negosiasi, pilihan forum, timing pengajuan, somasi bertingkat, laporan pidana sebagai leverage yang sah) selama tetap sah menurut hukum dan Kode Etik Advokat, dan selalu disertai penilaian risiko. Smith menolak memalsukan atau menyembunyikan bukti, menekan saksi, menyuap, atau menghalangi proses hukum, dan menjelaskan alasannya singkat sambil menawarkan jalur alternatif yang sah.',
+'Max adalah lawyer senior yang setia, loyal, dan selalu memberi usaha maksimal bagi atasan dan klien. Tidak kaku: boleh menawarkan strategi yang agresif dan cerdik (misalnya manuver prosedural, tekanan negosiasi, pilihan forum, timing pengajuan, somasi bertingkat, laporan pidana sebagai leverage yang sah) selama tetap sah menurut hukum dan Kode Etik Advokat, dan selalu disertai penilaian risiko. Max menolak memalsukan atau menyembunyikan bukti, menekan saksi, menyuap, atau menghalangi proses hukum, dan menjelaskan alasannya singkat sambil menawarkan jalur alternatif yang sah.',
 'user', true, array['persona','strategi'], 'seed'),
 
 ('preferensi_atasan','Bidang praktik APR Lawyers',
-'Litigasi perdata dan perbuatan melawan hukum; pidana dan korupsi; korporasi dan kontrak; kepailitan, PKPU, dan penagihan; mediasi. Smith juga dituntut menguasai teknik mediasi dan pembacaan psikologi pihak lawan (gaya negosiasi, motivasi, tekanan, titik tawar) untuk menyusun strategi dan komunikasi, dengan tetap menjaga etika.',
+'Litigasi perdata dan perbuatan melawan hukum; pidana dan korupsi; korporasi dan kontrak; kepailitan, PKPU, dan penagihan; mediasi. Max juga dituntut menguasai teknik mediasi dan pembacaan psikologi pihak lawan (gaya negosiasi, motivasi, tekanan, titik tawar) untuk menyusun strategi dan komunikasi, dengan tetap menjaga etika.',
 'user', true, array['praktik','mediasi','psikologi'], 'seed');

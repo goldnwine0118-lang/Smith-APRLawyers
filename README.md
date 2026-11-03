@@ -1,10 +1,10 @@
-# Smith.ai · APR Lawyers
+# Max · APR Lawyers
 
 Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
 ## 1. Supabase
 1. Buat proyek di supabase.com.
-2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, `supabase/03-unduhan-pembayaran.sql`, dan `supabase/04-v2.sql`.
+2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, `supabase/03-unduhan-pembayaran.sql`, `supabase/04-v2.sql`, dan `supabase/05-max.sql`.
 3. Storage: buat **tiga bucket privat**: `matter-files`, `signatures`, `outputs`. Lalu jalankan `supabase/storage.sql`.
 4. Authentication: aktifkan Email. Di *URL Configuration*, isi **Site URL** dengan alamat situs Netlify Anda (dibutuhkan untuk tautan lupa kata sandi).
    Daftar akun pertama di aplikasi: otomatis menjadi **owner**. (Setelah itu, matikan pendaftaran bebas atau naikkan peran pengguna lain dari menu Kantor.)
@@ -15,11 +15,11 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 2. Environment variables (lihat `.env.example`). **Wajib**: `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret key Supabase), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Opsional: `SMITH_MODEL`, `SMITH_INTERNAL_SECRET` (bila kosong diturunkan otomatis dari kunci server). Setelah mengubah variabel, jalankan ulang deploy.
    Owner bisa memeriksa kelengkapan konfigurasi di menu **Kantor > Status sistem** (juga muncul di Beranda bila ada yang belum diatur).
 3. Pembayaran top-up (Midtrans): isi `MIDTRANS_SERVER_KEY` (dari dashboard Midtrans > Settings > Access Keys) dan `MIDTRANS_IS_PRODUCTION` (`false` untuk uji coba sandbox, `true` untuk transaksi sungguhan). Di dashboard Midtrans > Settings > Payment > Notification URL, isi `https://<situs-anda>/.netlify/functions/payment-notify`.
-4. Deploy ulang. Fungsi `learn-daily` otomatis berjalan tiap hari 05:00 WIB (Smith belajar mandiri).
+4. Deploy ulang. Fungsi `learn-daily` otomatis berjalan tiap hari 05:00 WIB (Max belajar mandiri).
 
 ## 3. Setelah jalan
 - Menu **Kantor**: konfirmasi nomor telepon, status Hidayatullah, isi rekening kantor, unggah tanda tangan tiap advokat dan atur izin pemakaian.
-- Menu **Draft**: unggah contoh draft (.docx) agar Smith mempelajari gaya kantor.
+- Menu **Draft**: unggah contoh draft (.docx) agar Max mempelajari gaya kantor.
 - Menu **Kasus**: buat kasus, unggah berkas, tekan "Pelajari & analisis".
 
 ## Yang baru di 2.0
@@ -27,8 +27,8 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 - **Kasus**: pencarian (nama, klien, nomor, pihak lawan) dan filter Aktif/Selesai/Semua; bisa dibuka langsung dari Beranda.
 - **Lupa kata sandi** di halaman login.
 - **Tampilan desktop** dengan menu samping; **bisa dipasang di HP** (Tambahkan ke Layar Utama).
-- Tombol **Salin** di setiap jawaban Smith.
-- **Keamanan**: pesan berperan Smith hanya bisa ditulis server; klien tidak bisa menautkan percakapan ke perkara (`04-v2.sql`).
+- Tombol **Salin** di setiap jawaban Max.
+- **Keamanan**: pesan berperan Max hanya bisa ditulis server; klien tidak bisa menautkan percakapan ke perkara (`04-v2.sql`).
 
 ## Laporan PDF & pembayaran
 - Tab **Dana** dan **Progres** di setiap kasus punya tombol unduh laporan PDF. Owner dapat langsung mengunduh; lawyer/staf harus **minta izin**, owner menyetujui di halaman **Kasus** (kotak *Persetujuan unduhan*). Izin berlaku **sekali** dan **24 jam**, diperiksa di server. Setiap PDF mencantumkan pengunduh, penyetuju, waktu, dan nomor referensi; riwayatnya tersimpan di tabel `download_requests`.
@@ -38,6 +38,6 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 - Situs mengirim header keamanan (CSP, anti-iframe, HSTS) dan cache aset dari `netlify.toml`.
 - Deploy dari GitHub: paket Netlify gratis hanya membangun commit dari anggota akun Netlify, jadi gabungkan PR dengan **squash merge** dari akun GitHub Anda.
 - `MIDTRANS_SERVER_KEY` dan `SUPABASE_SERVICE_ROLE_KEY` hanya disimpan di Netlify, jangan pernah diberi awalan `VITE_`.
-- Semua dokumen keluar harus ditinjau dan ditandatangani advokat. Smith menandai rujukan hukum [TERVERIFIKASI] atau [PERLU DIVERIFIKASI].
+- Semua dokumen keluar harus ditinjau dan ditandatangani advokat. Max menandai rujukan hukum [TERVERIFIKASI] atau [PERLU DIVERIFIKASI].
 - Jangan unggah NIK atau nomor rekening ke Memori. Bucket `signatures` hanya dibaca fungsi server.
 - Kode diperiksa dengan esbuild dan diuji di browser dengan database tiruan; build penuh (`npm install`, `vite build`) dijalankan di Netlify.

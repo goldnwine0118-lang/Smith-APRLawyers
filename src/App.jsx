@@ -59,7 +59,7 @@ export default function App() {
       </div>
     )
   }
-  if (session === undefined) return <div className="splash">Smith.ai</div>
+  if (session === undefined) return <div className="splash">Max</div>
   if (recovery && session) return <SetPassword onDone={() => setRecovery(false)} />
   if (!session) return <Login />
   if (!profile) return <div className="splash">{t('Memuat…')}</div>
@@ -73,7 +73,7 @@ export default function App() {
       <header className="top">
         <div className="brand">
           <Logo className="brand-logo" />
-          <span className="brand-name">Smith.ai<small>APR Lawyers</small></span>
+          <span className="brand-name">Max<small>APR Lawyers</small></span>
         </div>
         <div className="row"><LangSwitch /><button className="link" onClick={() => supabase.auth.signOut()}>{t('Keluar')}</button></div>
       </header>
@@ -92,7 +92,7 @@ export default function App() {
           {TABS.map(([k, label]) => (
             <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(label)}</button>
           ))}
-          <span className="version">Smith.ai {VERSION}</span>
+          <span className="version">Max {VERSION}</span>
         </nav>
       )}
     </div>

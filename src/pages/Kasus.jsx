@@ -47,7 +47,7 @@ function Ringkasan({ m, reload }) {
         <label>{t('Keterangan agenda')}<input value={f.next_event_note || ''} onChange={set('next_event_note')} /></label>
       </div>
       <label>{t('Hasil akhir')}<input placeholder={t('mis. Gugatan dikabulkan sebagian')} value={f.outcome || ''} onChange={set('outcome')} /></label>
-      <label>{t('Arahan untuk Smith')}<textarea rows={3} value={f.brief || ''} onChange={set('brief')} /></label>
+      <label>{t('Arahan untuk Max')}<textarea rows={3} value={f.brief || ''} onChange={set('brief')} /></label>
       <button className="primary">{t('Simpan')}</button>
       {msg && <p className="note">{msg}</p>}
     </form>
@@ -187,8 +187,8 @@ function Berkas({ m, busy, setBusy, setMsg, analyze, outputs, view, setView, fil
       </ul>
       <label className="upload">{busy ? t('Memproses…') : t('Unggah berkas (PDF, Word, gambar, teks)')}<input type="file" multiple hidden onChange={upload} disabled={busy} /></label>
       <button className="primary wide" onClick={analyze} disabled={busy}>{t('Pelajari & analisis kasus')}</button>
-      <p className="muted small">{t('Smith membaca semua berkas saat analisis. Hasilnya masuk ke obrolan dan tersimpan di bawah.')}</p>
-      <h3>{t('Hasil kerja Smith')}</h3>
+      <p className="muted small">{t('Max membaca semua berkas saat analisis. Hasilnya masuk ke obrolan dan tersimpan di bawah.')}</p>
+      <h3>{t('Hasil kerja Max')}</h3>
       {outputs.map((o) => (
         <div key={o.id} className="card">
           <button className="card-head" onClick={() => setView(view === o.id ? null : o.id)}><strong>{o.title}</strong><span className="muted small">{o.kind} · {fmtDate(o.created_at)}</span></button>
@@ -279,7 +279,7 @@ export default function Kasus({ profile, onConversation, target, onOpened }) {
           <select onChange={(e) => setForm({ ...form, practice_area: e.target.value })} defaultValue=""><option value="" disabled>{t('Bidang')}</option>{AREAS.map((a) => <option key={a} value={a}>{t(a)}</option>)}</select>
           <input inputMode="numeric" placeholder={t('Nilai perkara (Rp, opsional)')} onChange={(e) => setForm({ ...form, case_value: e.target.value })} />
           <textarea rows={3} placeholder={t('Goal perkara (opsional)')} onChange={(e) => setForm({ ...form, goal: e.target.value })} />
-          <textarea rows={4} placeholder={t('Arahan awal untuk Smith (opsional)')} onChange={(e) => setForm({ ...form, brief: e.target.value })} />
+          <textarea rows={4} placeholder={t('Arahan awal untuk Max (opsional)')} onChange={(e) => setForm({ ...form, brief: e.target.value })} />
           <div className="row"><button className="primary">{t('Simpan')}</button><button type="button" className="link" onClick={() => setForm(null)}>{t('Batal')}</button></div>
         </form>
         {msg && <p className="error">{msg}</p>}
@@ -310,7 +310,7 @@ export default function Kasus({ profile, onConversation, target, onOpened }) {
   return (
     <section className="page">
       <div className="row between"><h2>{t('Kasus')}</h2><button className="primary" onClick={() => setForm({})}>{t('Kasus baru')}</button></div>
-      <p className="muted small">{t('Tanya Smith di Obrolan, mis. “Bagaimana progres perkara X dan sisa dananya?”')}</p>
+      <p className="muted small">{t('Tanya Max di Obrolan, mis. “Bagaimana progres perkara X dan sisa dananya?”')}</p>
       <div className="filters">
         <input type="search" placeholder={t('Cari nama perkara, klien, atau nomor…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="chips">
@@ -326,7 +326,7 @@ export default function Kasus({ profile, onConversation, target, onOpened }) {
           <span className="small">{t('Saldo dana: ')}<strong>{rp(bal[m.id] || 0)}</strong>{m.next_event_date ? `${t(' · agenda ')}${fmtDate(m.next_event_date)}` : ''}</span>
         </button>
       ))}
-      {!matters.length && <p className="muted">{t('Belum ada kasus. Buat kasus, unggah berkasnya, lalu minta Smith mempelajarinya.')}</p>}
+      {!matters.length && <p className="muted">{t('Belum ada kasus. Buat kasus, unggah berkasnya, lalu minta Max mempelajarinya.')}</p>}
       {matters.length > 0 && !shown.length && <p className="muted">{t('Tidak ada kasus yang cocok.')}</p>}
     </section>
   )

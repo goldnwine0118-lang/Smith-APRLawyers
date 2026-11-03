@@ -57,7 +57,7 @@ export default function Beranda({ profile, onOpenMatter, onChat }) {
     <section className="page home">
       <p className="eyebrow">{dateLine}</p>
       <h2>{greet()}{first ? ', ' + first : ''}.</h2>
-      <button className="ask" onClick={onChat}>{t('Tanyakan sesuatu kepada Smith…')}</button>
+      <button className="ask" onClick={onChat}>{t('Tanyakan sesuatu kepada Max…')}</button>
 
       {!d ? <p className="muted">{t('Memuat…')}</p> : (
         <>

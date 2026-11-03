@@ -1,7 +1,7 @@
--- Smith 2.0: pengetatan keamanan dan performa. Jalankan setelah 03-unduhan-pembayaran.sql.
+-- Max 2.0: pengetatan keamanan dan performa. Jalankan setelah 03-unduhan-pembayaran.sql.
 -- Tidak menghapus apa pun (tanpa DROP) dan aman dijalankan ulang.
 
--- Pesan: pengguna hanya boleh menulis pesan berperan 'user'. Jawaban Smith ('assistant')
+-- Pesan: pengguna hanya boleh menulis pesan berperan 'user'. Jawaban Max ('assistant')
 -- hanya ditulis fungsi server (service role), sehingga tidak bisa dipalsukan dari browser.
 alter policy "pesan percakapan sendiri" on messages
   using (exists (select 1 from conversations c where c.id = conversation_id and c.user_id = (select auth.uid())))

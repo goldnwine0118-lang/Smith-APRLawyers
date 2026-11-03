@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 import { getLang } from './i18n'
 
-// Memanggil fungsi latar belakang Smith (membalas 202 segera; hasil dibaca lewat polling database)
+// Memanggil fungsi latar belakang Max (membalas 202 segera; hasil dibaca lewat polling database)
 export async function callSmith(payload) {
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
@@ -10,7 +10,7 @@ export async function callSmith(payload) {
     headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
     body: JSON.stringify({ ...payload, lang: getLang() }),
   })
-  if (!res.ok && res.status !== 202) throw new Error((getLang() === 'en' ? 'Smith cannot be reached (' : 'Smith tidak dapat dihubungi (') + res.status + ')')
+  if (!res.ok && res.status !== 202) throw new Error((getLang() === 'en' ? 'Max cannot be reached (' : 'Max tidak dapat dihubungi (') + res.status + ')')
 }
 
 // Memanggil fungsi Netlify biasa dengan token pengguna; mengembalikan Response apa adanya

@@ -10,9 +10,9 @@ export default function StatusSistem({ full = false }) {
   if (!h) return null
 
   const items = [
-    { ok: h.server, need: true, label: 'Kunci server Supabase', fix: 'Isi SUPABASE_SERVICE_ROLE_KEY di Netlify (Supabase > Project Settings > API Keys > secret key). Tanpa ini Smith, laporan PDF, dan pembayaran tidak berjalan.' },
+    { ok: h.server, need: true, label: 'Kunci server Supabase', fix: 'Isi SUPABASE_SERVICE_ROLE_KEY di Netlify (Supabase > Project Settings > API Keys > secret key). Tanpa ini Max, laporan PDF, dan pembayaran tidak berjalan.' },
     h.server && { ok: h.db, need: true, label: 'Koneksi database server', fix: 'Kunci server Supabase ditolak. Periksa kembali nilai SUPABASE_SERVICE_ROLE_KEY di Netlify.' },
-    { ok: h.ai && h.aiValid !== false, need: true, label: 'Kunci Anthropic (otak Smith)', fix: h.ai ? 'Kunci Anthropic ditolak (tidak valid atau sudah dicabut). Periksa nilai ANTHROPIC_API_KEY di Netlify, lalu jalankan ulang deploy.' : 'Isi ANTHROPIC_API_KEY di Netlify (console.anthropic.com > API Keys). Tanpa ini Smith tidak bisa menjawab.' },
+    { ok: h.ai && h.aiValid !== false, need: true, label: 'Kunci Anthropic (otak Max)', fix: h.ai ? 'Kunci Anthropic ditolak (tidak valid atau sudah dicabut). Periksa nilai ANTHROPIC_API_KEY di Netlify, lalu jalankan ulang deploy.' : 'Isi ANTHROPIC_API_KEY di Netlify (console.anthropic.com > API Keys). Tanpa ini Max tidak bisa menjawab.' },
     h.db && { ok: h.migrations, need: true, label: 'Migrasi database 2.0', fix: 'Jalankan supabase/03-unduhan-pembayaran.sql dan supabase/04-v2.sql di Supabase SQL Editor.' },
     { ok: h.payments, need: false, label: t('Pembayaran Midtrans ({m})', { m: h.paymentsMode }), fix: 'Opsional: isi MIDTRANS_SERVER_KEY dan MIDTRANS_IS_PRODUCTION di Netlify untuk mengaktifkan top-up online.' },
   ].filter(Boolean)

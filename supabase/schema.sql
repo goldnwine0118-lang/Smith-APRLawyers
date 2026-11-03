@@ -1,4 +1,4 @@
--- Smith · APR Lawyers — skema database (jalankan di Supabase SQL Editor)
+-- Max · APR Lawyers — skema database (jalankan di Supabase SQL Editor)
 
 create extension if not exists pgcrypto;
 

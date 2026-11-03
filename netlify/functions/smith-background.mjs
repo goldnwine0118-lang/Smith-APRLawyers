@@ -399,7 +399,7 @@ async function chatJob(auth, body) {
   const matterId = !client && (body.matter_id || conv.matter_id) ? body.matter_id || conv.matter_id : null
   if (body.job === 'analyze_matter' && (!isStaff(auth.profile) || !matterId)) return
 
-  await supabase.from('conversations').update({ status: 'working', status_note: body.job === 'analyze_matter' ? 'Mempelajari berkas kasus…' : 'Smith sedang mengerjakan…' }).eq('id', conv.id)
+  await supabase.from('conversations').update({ status: 'working', status_note: body.job === 'analyze_matter' ? 'Mempelajari berkas kasus…' : 'Max sedang mengerjakan…' }).eq('id', conv.id)
   try {
     const { data: rows } = await supabase.from('messages').select('role,content').eq('conversation_id', conv.id).order('created_at').limit(60)
     const messages = mergeHistory(rows || [])

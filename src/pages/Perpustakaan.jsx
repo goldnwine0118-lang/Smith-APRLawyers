@@ -50,7 +50,7 @@ export default function Perpustakaan() {
   return (
     <section className="page">
       <h2>{t('Perpustakaan draft')}</h2>
-      <p className="muted">{t('Setiap draft yang diunggah dipelajari Smith untuk meniru gaya kantor. Draft buatan Smith otomatis ikut tersimpan.')}</p>
+      <p className="muted">{t('Setiap draft yang diunggah dipelajari Max untuk meniru gaya kantor. Draft buatan Max otomatis ikut tersimpan.')}</p>
       <div className="row">
         <select value={type} onChange={(e) => setType(e.target.value)}>{TYPES.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select>
         <label className="upload inline">{busy ? t('Memproses…') : t('Unggah draft')}<input type="file" multiple hidden accept=".docx,.txt,.md" onChange={upload} disabled={busy} /></label>
@@ -61,11 +61,11 @@ export default function Perpustakaan() {
         <div key={r.id} className="card">
           <button className="card-head" onClick={() => setOpen(open === r.id ? null : r.id)}>
             <strong>{r.title}</strong>
-            <span className="muted small">{t(r.doc_type)} · {r.origin === 'smith' ? t('buatan Smith') : t('unggahan')} · {fmtDate(r.created_at)}</span>
+            <span className="muted small">{t(r.doc_type)} · {r.origin === 'smith' ? t('buatan Max') : t('unggahan')} · {fmtDate(r.created_at)}</span>
           </button>
           {open === r.id && (
             <>
-              {r.style_notes ? <p className="brief"><strong>{t('Catatan gaya: ')}</strong>{r.style_notes}</p> : <p className="muted small">{t('Catatan gaya sedang disusun Smith…')}</p>}
+              {r.style_notes ? <p className="brief"><strong>{t('Catatan gaya: ')}</strong>{r.style_notes}</p> : <p className="muted small">{t('Catatan gaya sedang disusun Max…')}</p>}
               <pre className="doc">{r.content_text.slice(0, 6000)}{r.content_text.length > 6000 ? '\n…' : ''}</pre>
               <button className="link danger" onClick={() => remove(r.id)}>{t('Hapus')}</button>
             </>
