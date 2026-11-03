@@ -311,6 +311,25 @@ async function execTool(name, input, ctx) {
   }
 }
 
+// ---------- prompt caching ----------
+// Blok sistem utama sudah punya cache_control (lihat prompts.mjs). Di sini riwayat pesan ikut di-cache:
+// setiap putaran memasang breakpoint di akhir pesan (tulis) dan di akhir pesan putaran sebelumnya (baca),
+// sehingga cache tetap kena walau satu putaran menambah banyak blok (mis. puluhan hasil web_search,
+// melewati batas lookback 20 blok). Total breakpoint: sistem + 2 = 3 dari maksimum 4.
+// Salinan dibuat agar cache_control tidak menumpuk di array messages asli.
+function markLastBlock(msg) {
+  const blocks = typeof msg.content === 'string' ? [{ type: 'text', text: msg.content }] : [...msg.content]
+  const i = blocks.length - 1
+  if (i < 0 || (blocks[i].type === 'text' && !blocks[i].text?.trim())) return msg
+  blocks[i] = { ...blocks[i], cache_control: { type: 'ephemeral' } }
+  return { ...msg, content: blocks }
+}
+function withCacheBreakpoints(messages, prevEnd) {
+  const marks = new Set([messages.length - 1])
+  if (prevEnd >= 0 && prevEnd < messages.length - 1) marks.add(prevEnd)
+  return messages.map((m, i) => (marks.has(i) ? markLastBlock(m) : m))
+}
+
 // ---------- loop agen ----------
 async function runAgent({ system, messages, tools, ctx, maxTurns = 14 }) {
   const client = anthropic()
@@ -319,8 +338,12 @@ async function runAgent({ system, messages, tools, ctx, maxTurns = 14 }) {
     system = [...system, { type: 'text', text: 'CATATAN SISTEM: pencarian web sedang tidak tersedia. Jangan mengaku sudah memeriksa sumber daring; tandai setiap rujukan hukum yang belum dicek dari memori kantor dengan [PERLU DIVERIFIKASI].' }]
   }
   let finalText = ''
+  let prevEnd = -1
   for (let turn = 0; turn < maxTurns; turn++) {
-    const res = await client.messages.stream({ model: MODEL(), max_tokens: 16000, system, tools, messages }).finalMessage()
+    const res = await client.messages.stream({ model: MODEL(), max_tokens: 16000, system, tools, messages: withCacheBreakpoints(messages, prevEnd) }).finalMessage()
+    prevEnd = messages.length - 1
+    const u = res.usage || {}
+    console.log(`[cache] ${ctx.mode} putaran ${turn + 1}: baca=${u.cache_read_input_tokens || 0} tulis=${u.cache_creation_input_tokens || 0} input=${u.input_tokens || 0} output=${u.output_tokens || 0}`)
     const text = res.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
     if (text.trim()) finalText = text
     messages.push({ role: 'assistant', content: res.content })
