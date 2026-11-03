@@ -1,4 +1,4 @@
-// Fungsi terjadwal: Max belajar mandiri setiap hari (05:00 WIB = 22:00 UTC).
+// Fungsi terjadwal: Smith belajar mandiri setiap hari (05:00 WIB = 22:00 UTC).
 import { db, internalToken, configStatus } from '../lib/lib.mjs'
 
 const TOPICS = [

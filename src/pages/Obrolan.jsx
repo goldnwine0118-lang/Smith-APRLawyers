@@ -82,7 +82,7 @@ export default function Obrolan({ profile, openId, onOpened }) {
       await loadMsgs(current)
       // fungsi latar Netlify berhenti paling lama 15 menit; lewat dari itu dianggap gagal
       if (Date.now() - started > 16 * 60 * 1000) {
-        const note = 'Max tidak merespons. Silakan kirim ulang pesan Anda.'
+        const note = 'Smith tidak merespons. Silakan kirim ulang pesan Anda.'
         await supabase.from('conversations').update({ status: 'error', status_note: note }).eq('id', current)
         setStatus({ status: 'error', status_note: note })
       }
@@ -103,7 +103,7 @@ export default function Obrolan({ profile, openId, onOpened }) {
     if (!content || status.status === 'working') return
     const h = await getHealth()
     if (h && (!h.server || !h.ai)) {
-      setErr(isClient ? t('Max sedang tidak tersedia. Silakan hubungi kantor kami secara langsung.') : t('Max belum aktif karena konfigurasi server belum lengkap. Lihat Status sistem di Beranda atau Kantor.'))
+      setErr(isClient ? t('Smith sedang tidak tersedia. Silakan hubungi kantor kami secara langsung.') : t('Smith belum aktif karena konfigurasi server belum lengkap. Lihat Status sistem di Beranda atau Kantor.'))
       return
     }
     setErr(''); setText('')
@@ -113,8 +113,8 @@ export default function Obrolan({ profile, openId, onOpened }) {
       id = data.id; setCurrent(id)
     }
     await supabase.from('messages').insert({ conversation_id: id, role: 'user', content })
-    await supabase.from('conversations').update({ status: 'working', status_note: 'Max sedang mengerjakan…' }).eq('id', id)
-    setStatus({ status: 'working', status_note: 'Max sedang mengerjakan…' })
+    await supabase.from('conversations').update({ status: 'working', status_note: 'Smith sedang mengerjakan…' }).eq('id', id)
+    setStatus({ status: 'working', status_note: 'Smith sedang mengerjakan…' })
     await loadMsgs(id)
     try { await callSmith({ job: 'chat', conversation_id: id }) }
     catch (ex) { setErr(ex.message); await supabase.from('conversations').update({ status: 'error', status_note: ex.message }).eq('id', id); setStatus({ status: 'error', status_note: ex.message }) }
@@ -139,7 +139,7 @@ export default function Obrolan({ profile, openId, onOpened }) {
         <div className="counsel">
           <div className="avatar" aria-hidden="true">S<i className={'dot' + (ready ? '' : ' off')} /></div>
           <div>
-            <div className="cname">Max</div>
+            <div className="cname">Smith</div>
             <div className="crole">{t('Asisten hukum digital · APR Lawyers')}</div>
             <div className={'cstat' + (ready ? '' : ' off')}><i className="dot sm" />{ready ? t('Tersedia sekarang') : t('Belum aktif')}</div>
           </div>
@@ -147,21 +147,21 @@ export default function Obrolan({ profile, openId, onOpened }) {
         {!isClient && <div className="areas">{t('Perdata & PMH · Pidana & korupsi · Korporasi & kontrak · Kepailitan & PKPU · Mediasi')}</div>}
         {msgs.length === 0 && (
           <article className="msg assistant">
-            <div className="who">Max</div>
+            <div className="who">Smith</div>
             {isClient ? (
-              <p>{t('{g}. Saya Max, asisten hukum digital APR Lawyers. Silakan ceritakan persoalan Anda; saya catat kronologinya dan teruskan ke advokat kami.', { g: greet() })}</p>
+              <p>{t('{g}. Saya Smith, asisten hukum digital APR Lawyers. Silakan ceritakan persoalan Anda; saya catat kronologinya dan teruskan ke advokat kami.', { g: greet() })}</p>
             ) : (
-              <><p>{t('{g}, Pak. Max di sini.', { g: greet() })}</p><p>{t('Berkas, perkara, dana, atau strategi, silakan langsung disampaikan. Saya dengarkan dulu, lalu saya kerjakan.')}</p></>
+              <><p>{t('{g}, Pak. Smith di sini.', { g: greet() })}</p><p>{t('Berkas, perkara, dana, atau strategi, silakan langsung disampaikan. Saya dengarkan dulu, lalu saya kerjakan.')}</p></>
             )}
           </article>
         )}
         {msgs.map((m) => (
           <article key={m.id} className={'msg ' + m.role}>
-            <div className="who">{m.role === 'user' ? t('Anda') : 'Max'}</div>
+            <div className="who">{m.role === 'user' ? t('Anda') : 'Smith'}</div>
             {m.role === 'assistant' ? <><Rich text={m.content} /><CopyBtn text={m.content} /></> : <p>{m.content}</p>}
           </article>
         ))}
-        {status.status === 'working' && <div className="typing" role="status"><span /><span /><span /><em>{t(status.status_note || 'Max sedang mengerjakan…')}</em></div>}
+        {status.status === 'working' && <div className="typing" role="status"><span /><span /><span /><em>{t(status.status_note || 'Smith sedang mengerjakan…')}</em></div>}
         {(status.status === 'error' || err) && <div className="error">{t('Terjadi kendala: ')}{t(status.status_note || err)}</div>}
         <div ref={endRef} />
       </div>

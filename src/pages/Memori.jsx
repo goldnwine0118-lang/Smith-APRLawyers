@@ -35,7 +35,7 @@ export default function Memori({ profile }) {
   }
   async function learn() {
     if (!topic.trim()) return
-    try { await callSmith({ job: 'learn', topic }); setMsg(t('Max mulai belajar. Hasilnya muncul di log dalam beberapa menit.')); setTopic('') }
+    try { await callSmith({ job: 'learn', topic }); setMsg(t('Smith mulai belajar. Hasilnya muncul di log dalam beberapa menit.')); setTopic('') }
     catch (ex) { setMsg(ex.message) }
   }
 
@@ -43,12 +43,12 @@ export default function Memori({ profile }) {
 
   return (
     <section className="page">
-      <h2>{t('Memori Max')}</h2>
-      <p className="muted">{t('Yang dipelajari Max secara mandiri bertanda “belum terverifikasi” sampai Anda menyetujuinya. Sumber resmi diberi tanda khusus.')}</p>
+      <h2>{t('Memori Smith')}</h2>
+      <p className="muted">{t('Yang dipelajari Smith secara mandiri bertanda “belum terverifikasi” sampai Anda menyetujuinya. Sumber resmi diberi tanda khusus.')}</p>
 
       {owner && (
         <div className="row">
-          <input placeholder={t('Suruh Max mempelajari topik…')} value={topic} onChange={(e) => setTopic(e.target.value)} />
+          <input placeholder={t('Suruh Smith mempelajari topik…')} value={topic} onChange={(e) => setTopic(e.target.value)} />
           <button className="primary" onClick={learn}>{t('Pelajari')}</button>
         </div>
       )}

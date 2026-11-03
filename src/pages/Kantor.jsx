@@ -89,7 +89,7 @@ export default function Kantor({ profile }) {
               <label className="check"><input type="checkbox" checked={l.active} onChange={(e) => patchLawyer(l.id, { active: e.target.checked })} /> {t('Aktif di kantor')}</label>
               <label className="upload inline">{l.signature_path ? t('Ganti tanda tangan') : t('Unggah tanda tangan')}<input hidden type="file" accept="image/*" onChange={(e) => sign(l, e.target.files[0])} /></label>
               {l.signature_path && (
-                <label className="check"><input type="checkbox" checked={l.signature_allowed} onChange={(e) => patchLawyer(l.id, { signature_allowed: e.target.checked })} /> {t('Izinkan Max memasang tanda tangan bila diminta per dokumen')}</label>
+                <label className="check"><input type="checkbox" checked={l.signature_allowed} onChange={(e) => patchLawyer(l.id, { signature_allowed: e.target.checked })} /> {t('Izinkan Smith memasang tanda tangan bila diminta per dokumen')}</label>
               )}
             </div>
           )}
