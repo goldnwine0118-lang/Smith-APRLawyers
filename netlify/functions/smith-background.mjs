@@ -1,6 +1,6 @@
 // Fungsi latar belakang (hingga 15 menit): obrolan, analisis kasus, belajar mandiri, belajar dari draft.
 import mammoth from 'mammoth'
-import { db, anthropic, MODEL, authenticate, isStaff, isInternal, json, tierFor } from '../lib/lib.mjs'
+import { db, anthropic, MODEL, webSearchEnabled, authenticate, isStaff, isInternal, json, tierFor } from '../lib/lib.mjs'
 import { buildSystem, formatKnowledge, formatDrafts } from '../lib/prompts.mjs'
 import { buildDocx } from '../lib/docx.mjs'
 
@@ -314,6 +314,10 @@ async function execTool(name, input, ctx) {
 // ---------- loop agen ----------
 async function runAgent({ system, messages, tools, ctx, maxTurns = 14 }) {
   const client = anthropic()
+  if (!webSearchEnabled()) {
+    tools = tools.filter((t) => !String(t.type || '').startsWith('web_search'))
+    system = [...system, { type: 'text', text: 'CATATAN SISTEM: pencarian web sedang tidak tersedia. Jangan mengaku sudah memeriksa sumber daring; tandai setiap rujukan hukum yang belum dicek dari memori kantor dengan [PERLU DIVERIFIKASI].' }]
+  }
   let finalText = ''
   for (let turn = 0; turn < maxTurns; turn++) {
     const res = await client.messages.stream({ model: MODEL(), max_tokens: 16000, system, tools, messages }).finalMessage()

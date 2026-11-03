@@ -12,7 +12,7 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
 ## 2. Netlify
 1. Unggah folder ini ke GitHub, lalu "Import project" di Netlify (build `npm run build`, publish `dist`, sudah diatur di `netlify.toml`).
-2. Environment variables (lihat `.env.example`). **Wajib**: `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret key Supabase), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Opsional: `SMITH_MODEL`, `SMITH_INTERNAL_SECRET` (bila kosong diturunkan otomatis dari kunci server). Setelah mengubah variabel, jalankan ulang deploy.
+2. Environment variables (lihat `.env.example`). **Wajib**: `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret key Supabase), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Sebagai ganti `ANTHROPIC_API_KEY` boleh memakai `OPENROUTER_API_KEY` (opsional `OPENROUTER_MODEL`, default `~anthropic/claude-sonnet-latest`; pencarian web di mode ini mati kecuali `OPENROUTER_WEB_SEARCH=true`). Opsional: `SMITH_MODEL`, `SMITH_INTERNAL_SECRET` (bila kosong diturunkan otomatis dari kunci server). Setelah mengubah variabel, jalankan ulang deploy.
    Owner bisa memeriksa kelengkapan konfigurasi di menu **Kantor > Status sistem** (juga muncul di Beranda bila ada yang belum diatur).
 3. Pembayaran top-up (Midtrans): isi `MIDTRANS_SERVER_KEY` (dari dashboard Midtrans > Settings > Access Keys) dan `MIDTRANS_IS_PRODUCTION` (`false` untuk uji coba sandbox, `true` untuk transaksi sungguhan). Di dashboard Midtrans > Settings > Payment > Notification URL, isi `https://<situs-anda>/.netlify/functions/payment-notify`.
 4. Deploy ulang. Fungsi `learn-daily` otomatis berjalan tiap hari 05:00 WIB (Smith belajar mandiri).

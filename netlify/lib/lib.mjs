@@ -7,8 +7,26 @@ export const db = () =>
     auth: { persistSession: false },
   })
 
-export const anthropic = () => new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-export const MODEL = () => process.env.SMITH_MODEL || 'claude-opus-5-5'
+// Penyedia AI: Anthropic langsung (utama) atau OpenRouter lewat endpoint yang kompatibel dengan
+// format Anthropic (cadangan, aktif bila hanya OPENROUTER_API_KEY yang diisi).
+export const aiProvider = () =>
+  process.env.ANTHROPIC_API_KEY ? 'anthropic' : process.env.OPENROUTER_API_KEY ? 'openrouter' : null
+export const OPENROUTER_BASE = 'https://openrouter.ai/api'
+export const anthropic = () =>
+  aiProvider() === 'openrouter'
+    ? new Anthropic({
+        baseURL: OPENROUTER_BASE,
+        apiKey: null,
+        authToken: process.env.OPENROUTER_API_KEY,
+        defaultHeaders: { 'HTTP-Referer': process.env.URL || 'https://smith-apr-lawyers.netlify.app', 'X-OpenRouter-Title': 'Smith APR Lawyers' },
+      })
+    : new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+export const MODEL = () =>
+  aiProvider() === 'openrouter'
+    ? process.env.OPENROUTER_MODEL || '~anthropic/claude-sonnet-latest'
+    : process.env.SMITH_MODEL || 'claude-opus-5-5'
+// Pencarian web bawaan Anthropic belum dipastikan didukung OpenRouter: mati kecuali diaktifkan
+export const webSearchEnabled = () => aiProvider() !== 'openrouter' || process.env.OPENROUTER_WEB_SEARCH === 'true'
 
 // Memverifikasi token pengguna; mengembalikan { user, profile } atau null
 export async function authenticate(req) {
@@ -39,7 +57,8 @@ export function isInternal(req) {
 // Kelengkapan konfigurasi server (hanya ya/tidak, tanpa nilai rahasia)
 export const configStatus = () => ({
   server: !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY),
-  ai: !!process.env.ANTHROPIC_API_KEY,
+  ai: !!aiProvider(),
+  aiProvider: aiProvider(),
   payments: !!process.env.MIDTRANS_SERVER_KEY,
   paymentsMode: process.env.MIDTRANS_IS_PRODUCTION === 'true' ? 'production' : 'sandbox',
 })
