@@ -1,4 +1,4 @@
-# Smith.ai · APR Lawyers
+# Smith 2.0 · APR Lawyers
 
 Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
