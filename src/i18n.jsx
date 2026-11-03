@@ -130,6 +130,9 @@ const EN = {
   'Smith sedang tidak tersedia. Silakan hubungi kantor kami secara langsung.': 'Smith is currently unavailable. Please contact our office directly.',
   'Smith belum aktif karena konfigurasi server belum lengkap. Lihat Status sistem di Beranda atau Kantor.': 'Smith is not active yet because the server configuration is incomplete. See System status on Home or Office.',
   'Smith tidak merespons. Silakan kirim ulang pesan Anda.': 'Smith did not respond. Please resend your message.',
+  'Kunci AI (otak Smith) · OpenRouter': 'AI key (Smith’s brain) · OpenRouter',
+  'Isi ANTHROPIC_API_KEY di Netlify (console.anthropic.com > API Keys), atau OPENROUTER_API_KEY sebagai alternatif. Tanpa ini Smith tidak bisa menjawab.': 'Set ANTHROPIC_API_KEY in Netlify (console.anthropic.com > API Keys), or OPENROUTER_API_KEY as an alternative. Without it Smith cannot answer.',
+  'Kunci OpenRouter ditolak. Periksa nilai OPENROUTER_API_KEY di Netlify, lalu jalankan ulang deploy.': 'The OpenRouter key was rejected. Check the OPENROUTER_API_KEY value in Netlify, then redeploy.',
   'Kunci Anthropic ditolak (tidak valid atau sudah dicabut). Periksa nilai ANTHROPIC_API_KEY di Netlify, lalu jalankan ulang deploy.': 'The Anthropic key was rejected (invalid or revoked). Check the ANTHROPIC_API_KEY value in Netlify, then redeploy.',
 }
 
