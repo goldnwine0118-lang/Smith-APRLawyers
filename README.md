@@ -5,6 +5,7 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 ## 1. Supabase
 1. Buat proyek di supabase.com.
 2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, `supabase/03-unduhan-pembayaran.sql`, dan `supabase/04-v2.sql`.
+   > `supabase/setup-lengkap.sql` hanya gabungan `schema.sql` + `storage.sql` + `seed.sql`. **Tidak** memuat `02`, `03`, dan `04`; jalankan ketiganya setelahnya (cek lewat Kantor > Status sistem).
 3. Storage: buat **tiga bucket privat**: `matter-files`, `signatures`, `outputs`. Lalu jalankan `supabase/storage.sql`.
 4. Authentication: aktifkan Email. Di *URL Configuration*, isi **Site URL** dengan alamat situs Netlify Anda (dibutuhkan untuk tautan lupa kata sandi).
    Daftar akun pertama di aplikasi: otomatis menjadi **owner**. (Setelah itu, matikan pendaftaran bebas atau naikkan peran pengguna lain dari menu Kantor.)
@@ -12,7 +13,7 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
 ## 2. Netlify
 1. Unggah folder ini ke GitHub, lalu "Import project" di Netlify (build `npm run build`, publish `dist`, sudah diatur di `netlify.toml`).
-2. Environment variables (lihat `.env.example`). **Wajib**: `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret key Supabase), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Sebagai ganti `ANTHROPIC_API_KEY` boleh memakai `OPENROUTER_API_KEY` (opsional `OPENROUTER_MODEL`, default `~anthropic/claude-sonnet-latest`; pencarian web di mode ini mati kecuali `OPENROUTER_WEB_SEARCH=true`). Opsional: `SMITH_MODEL`, `SMITH_INTERNAL_SECRET` (bila kosong diturunkan otomatis dari kunci server). Setelah mengubah variabel, jalankan ulang deploy.
+2. Environment variables (lihat `.env.example`). **Wajib**: `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (secret key Supabase), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Sebagai ganti `ANTHROPIC_API_KEY` boleh memakai `OPENROUTER_API_KEY` (opsional `OPENROUTER_MODEL`, default `~anthropic/claude-sonnet-latest`; pencarian web di mode ini mati kecuali `OPENROUTER_WEB_SEARCH=true`). Opsional: `SMITH_MODEL`, `SMITH_CLIENT_DAILY_LIMIT` (batas jawaban Smith per klien per 24 jam, default 20), `SMITH_INTERNAL_SECRET` (bila kosong diturunkan otomatis dari kunci server). Setelah mengubah variabel, jalankan ulang deploy.
    Owner bisa memeriksa kelengkapan konfigurasi di menu **Kantor > Status sistem** (juga muncul di Beranda bila ada yang belum diatur).
 3. Pembayaran top-up (Midtrans): isi `MIDTRANS_SERVER_KEY` (dari dashboard Midtrans > Settings > Access Keys) dan `MIDTRANS_IS_PRODUCTION` (`false` untuk uji coba sandbox, `true` untuk transaksi sungguhan). Di dashboard Midtrans > Settings > Payment > Notification URL, isi `https://<situs-anda>/.netlify/functions/payment-notify`.
 4. Deploy ulang. Fungsi `learn-daily` otomatis berjalan tiap hari 05:00 WIB (Smith belajar mandiri).
@@ -35,6 +36,7 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 - Tab **Dana** > *Top-up dana*: staf membuat tautan pembayaran Midtrans dan mengirimkannya ke klien. Dana masuk otomatis ke buku dana sebagai *titipan klien* hanya setelah notifikasi Midtrans lolos verifikasi tanda tangan, status dicek ulang langsung ke Midtrans, dan jumlahnya cocok. Satu pembayaran hanya tercatat sekali. Pengembalian dana (refund) ditandai, tetapi catatan dananya disesuaikan manual.
 
 ## Catatan keamanan
+- **Pendaftaran terbuka** membuat siapa pun bisa punya akun berperan `client` dan memakai Smith (model + pencarian web) dengan biaya Anda. Setelah akun owner dibuat, matikan pendaftaran di Supabase (Authentication > Sign In / Providers > *Allow new users to sign up*) kecuali memang ingin menerima klien baru. Batas harian klien (`SMITH_CLIENT_DAILY_LIMIT`) hanya meredam, bukan pengganti.
 - Situs mengirim header keamanan (CSP, anti-iframe, HSTS) dan cache aset dari `netlify.toml`.
 - Deploy dari GitHub: paket Netlify gratis hanya membangun commit dari anggota akun Netlify, jadi gabungkan PR dengan **squash merge** dari akun GitHub Anda.
 - `MIDTRANS_SERVER_KEY` dan `SUPABASE_SERVICE_ROLE_KEY` hanya disimpan di Netlify, jangan pernah diberi awalan `VITE_`.

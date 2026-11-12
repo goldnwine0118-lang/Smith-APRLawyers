@@ -417,6 +417,16 @@ async function matterFileBlocks(matterId) {
 }
 
 // ---------- pekerjaan ----------
+const CLIENT_DAILY_LIMIT = () => Number(process.env.SMITH_CLIENT_DAILY_LIMIT) || 20
+async function repliesInLast24h(supabase, userId) {
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+  const { count, error } = await supabase.from('messages')
+    .select('id, conversations!inner(user_id)', { count: 'exact', head: true })
+    .eq('role', 'assistant').eq('conversations.user_id', userId).gte('created_at', since)
+  if (error) console.error('batas harian: gagal menghitung', error.message)
+  return count || 0
+}
+
 async function chatJob(auth, body) {
   const supabase = db()
   const { data: conv } = await supabase.from('conversations').select('*').eq('id', body.conversation_id).single()
@@ -425,6 +435,17 @@ async function chatJob(auth, body) {
   const audience = client ? 'client' : conv.audience
   const matterId = !client && (body.matter_id || conv.matter_id) ? body.matter_id || conv.matter_id : null
   if (body.job === 'analyze_matter' && (!isStaff(auth.profile) || !matterId)) return
+
+  // Pagar biaya: pendaftaran terbuka membuat akun baru berperan 'client', dan setiap putaran memakai model + pencarian web.
+  // 1) Hanya pesan pengguna yang belum dijawab yang boleh diproses (panggilan ulang tidak menggandakan biaya).
+  // 2) Klien dibatasi jumlah jawaban per 24 jam (SMITH_CLIENT_DAILY_LIMIT, default 20); staf tidak dibatasi.
+  const stop = (note) => supabase.from('conversations').update({ status: note ? 'error' : 'idle', status_note: note || null }).eq('id', conv.id)
+  const { data: lastMsg } = await supabase.from('messages').select('role').eq('conversation_id', conv.id).order('created_at', { ascending: false }).limit(1).maybeSingle()
+  if (lastMsg?.role !== 'user') { await stop(); return }
+  if (client) {
+    const used = await repliesInLast24h(supabase, auth.user.id)
+    if (used >= CLIENT_DAILY_LIMIT()) { await stop('Batas penggunaan harian tercapai. Silakan hubungi kantor kami secara langsung.'); return }
+  }
 
   await supabase.from('conversations').update({ status: 'working', status_note: body.job === 'analyze_matter' ? 'Mempelajari berkas kasus…' : 'Smith sedang mengerjakan…' }).eq('id', conv.id)
   try {
