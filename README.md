@@ -4,8 +4,8 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
 ## 1. Supabase
 1. Buat proyek di supabase.com.
-2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, `supabase/03-unduhan-pembayaran.sql`, dan `supabase/04-v2.sql`.
-   > `supabase/setup-lengkap.sql` hanya gabungan `schema.sql` + `storage.sql` + `seed.sql`. **Tidak** memuat `02`, `03`, dan `04`; jalankan ketiganya setelahnya (cek lewat Kantor > Status sistem).
+2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, `supabase/03-unduhan-pembayaran.sql`, `supabase/04-v2.sql`, dan `supabase/05-buku-dana.sql`.
+   > `supabase/setup-lengkap.sql` hanya gabungan `schema.sql` + `storage.sql` + `seed.sql`. **Tidak** memuat `02`–`05`; jalankan ketiganya setelahnya (cek lewat Kantor > Status sistem).
 3. Storage: buat **tiga bucket privat**: `matter-files`, `signatures`, `outputs`. Lalu jalankan `supabase/storage.sql`.
 4. Authentication: aktifkan Email. Di *URL Configuration*, isi **Site URL** dengan alamat situs Netlify Anda (dibutuhkan untuk tautan lupa kata sandi).
    Daftar akun pertama di aplikasi: otomatis menjadi **owner**. (Setelah itu, matikan pendaftaran bebas atau naikkan peran pengguna lain dari menu Kantor.)
@@ -34,6 +34,10 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 ## Laporan PDF & pembayaran
 - Tab **Dana** dan **Progres** di setiap kasus punya tombol unduh laporan PDF. Owner dapat langsung mengunduh; lawyer/staf harus **minta izin**, owner menyetujui di halaman **Kasus** (kotak *Persetujuan unduhan*). Izin berlaku **sekali** dan **24 jam**, diperiksa di server. Setiap PDF mencantumkan pengunduh, penyetuju, waktu, dan nomor referensi; riwayatnya tersimpan di tabel `download_requests`.
 - Tab **Dana** > *Top-up dana*: staf membuat tautan pembayaran Midtrans dan mengirimkannya ke klien. Dana masuk otomatis ke buku dana sebagai *titipan klien* hanya setelah notifikasi Midtrans lolos verifikasi tanda tangan, status dicek ulang langsung ke Midtrans, dan jumlahnya cocok. Satu pembayaran hanya tercatat sekali. Pengembalian dana (refund) ditandai, tetapi catatan dananya disesuaikan manual.
+
+## Buku dana
+- Smith **tidak menulis langsung** ke buku dana. Permintaan mencatat dana hanya menjadi *usulan*; staf menyetujui atau menolaknya di tab **Dana** (kotak *Usulan dari Smith*), dan saldo baru berubah setelah disetujui. Persetujuan berjalan atomik di database (`decide_fund_proposal`), jadi satu usulan tidak bisa disetujui dua kali.
+- Staf dapat membaca dan menambah catatan dana; **hanya owner** yang dapat mengubah atau menghapusnya (`05-buku-dana.sql`). Kolom `payment_order_id` hanya diisi server dari notifikasi Midtrans.
 
 ## Catatan keamanan
 - **Pendaftaran terbuka** membuat siapa pun bisa punya akun berperan `client` dan memakai Smith (model + pencarian web) dengan biaya Anda. Setelah akun owner dibuat, matikan pendaftaran di Supabase (Authentication > Sign In / Providers > *Allow new users to sign up*) kecuali memang ingin menerima klien baru. Batas harian klien (`SMITH_CLIENT_DAILY_LIMIT`) hanya meredam, bukan pengganti.

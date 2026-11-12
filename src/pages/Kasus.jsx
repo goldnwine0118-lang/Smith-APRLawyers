@@ -88,7 +88,7 @@ function Progres({ m, reload, profile }) {
             <div className="small muted">{fmtDate(r.event_date)}{r.stage ? ' · ' + r.stage : ''}</div>
             <strong>{r.title}</strong>
             {r.note && <p>{r.note}</p>}
-            <button className="link danger small" onClick={() => del(r.id)}>{t('Hapus')}</button>
+            {isOwner && <button className="link danger small" onClick={() => del(r.id)}>{t('Hapus')}</button>}
           </li>
         ))}
         {!rows.length && <li className="muted">{t('Belum ada catatan progres.')}</li>}
@@ -100,12 +100,22 @@ function Progres({ m, reload, profile }) {
 function Dana({ m, profile }) {
   const { t } = useLang()
   const [rows, setRows] = useState([])
+  const [props, setProps] = useState([])
+  const [err, setErr] = useState('')
   const [form, setForm] = useState({ entry_type: 'pemakaian', entry_date: today(), amount: '', category: CATS[0], custom_category: '', description: '' })
   const load = async () => {
     const { data } = await supabase.from('matter_funds').select('*').eq('matter_id', m.id).order('entry_date', { ascending: false }).order('created_at', { ascending: false })
     setRows(data || [])
+    const { data: pr } = await supabase.from('fund_proposals').select('*').eq('matter_id', m.id).eq('status', 'menunggu').order('created_at')
+    setProps(pr || [])
   }
   useEffect(() => { load() }, [m.id])
+  async function decide(id, approve) {
+    setErr('')
+    const { error } = await supabase.rpc('decide_fund_proposal', { p_id: id, p_approve: approve })
+    if (error) setErr(error.message)
+    load()
+  }
   const titipan = rows.filter((r) => r.entry_type === 'titipan').reduce((a, r) => a + Number(r.amount), 0)
   const pakai = rows.filter((r) => r.entry_type === 'pemakaian').reduce((a, r) => a + Number(r.amount), 0)
   const per = {}
@@ -119,7 +129,8 @@ function Dana({ m, profile }) {
     await supabase.from('matter_funds').insert({ matter_id: m.id, entry_type: form.entry_type, entry_date: form.entry_date, amount, category: form.entry_type === 'pemakaian' ? kategori : 'titipan klien', description: form.description || null, created_by: 'atasan' })
     setForm({ ...form, amount: '', custom_category: '', description: '' }); load()
   }
-  const del = async (id) => { if (confirm(t('Hapus catatan dana ini?'))) { await supabase.from('matter_funds').delete().eq('id', id); load() } }
+  const isOwner = profile.role === 'owner'
+  const del = async (id) => { if (confirm(t('Hapus catatan dana ini?'))) { const { error } = await supabase.from('matter_funds').delete().eq('id', id); if (error) setErr(error.message); load() } }
   return (
     <>
       <LaporanButton m={m} kind="dana" profile={profile} />
@@ -130,6 +141,21 @@ function Dana({ m, profile }) {
       </div>
       {Object.keys(per).length > 0 && <p className="small muted">{t('Pemakaian: ')}{Object.entries(per).map(([k, v]) => `${t(k)} ${rp(v)}`).join(' · ')}</p>}
       <TopUp m={m} onPaid={load} />
+      {props.length > 0 && (
+        <div className="card stack">
+          <strong>{t('Usulan dari Smith (menunggu persetujuan)')}</strong>
+          <p className="small muted">{t('Saldo baru berubah setelah usulan disetujui. Periksa jumlah dan keterangannya.')}</p>
+          {props.map((r) => (
+            <div key={r.id} className="ledger">
+              <div><strong className={r.entry_type === 'titipan' ? 'in' : 'out'}>{r.entry_type === 'titipan' ? '+' : '−'} {rp(r.amount)}</strong>
+                <div className="small muted">{fmtDate(r.entry_date)} · {r.category ? t(r.category) : '-'}</div>
+                {r.description && <div className="small">{r.description}</div>}</div>
+              <div><button className="link small" onClick={() => decide(r.id, true)}>{t('Setujui')}</button> · <button className="link danger small" onClick={() => decide(r.id, false)}>{t('Tolak')}</button></div>
+            </div>
+          ))}
+        </div>
+      )}
+      {err && <div className="error">{err}</div>}
       <form className="stack card" onSubmit={add}>
         <div className="grid2">
           <label>{t('Jenis')}<select value={form.entry_type} onChange={(e) => setForm({ ...form, entry_type: e.target.value })}><option value="pemakaian">{t('Pemakaian')}</option><option value="titipan">{t('Titipan dari klien')}</option></select></label>
