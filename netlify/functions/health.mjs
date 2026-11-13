@@ -12,11 +12,8 @@ export default async (req) => {
       const { error } = await supabase.from('firm_profile').select('id').limit(1)
       out.db = !error
       if (out.db) {
-        const [a, b] = await Promise.all([
-          supabase.from('download_requests').select('id').limit(1),
-          supabase.from('payments').select('id').limit(1),
-        ])
-        out.migrations = !a.error && !b.error
+        const checks = await Promise.all(['download_requests', 'payments', 'fund_proposals'].map((t) => supabase.from(t).select('id').limit(1)))
+        out.migrations = checks.every((c) => !c.error)
       }
     } catch { out.db = false }
   }
