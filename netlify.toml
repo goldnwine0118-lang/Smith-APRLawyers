@@ -6,6 +6,10 @@
 [build.environment]
   NODE_VERSION = "20"
 
+# Independent verification when GitHub Actions cannot start. Production command is unchanged.
+[context.deploy-preview]
+  command = "npm test && npm run build"
+
 [functions]
   node_bundler = "esbuild"
   included_files = ["public/logo-apr.jpg"]
