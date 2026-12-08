@@ -1,3 +1,4 @@
+import { paymentMatches, rupiahAmount } from '../lib/payment-security.mjs'
 import { readJsonObject } from '../lib/request-security.mjs'
 import { db, json } from '../lib/lib.mjs'
 import { validSignature, getStatus, isPaid } from '../lib/midtrans.mjs'
@@ -11,22 +12,28 @@ export default async (req) => {
   if (!validSignature(n)) return json({ error: 'invalid signature' }, 403)
 
   const supabase = db()
-  const { data: pay } = await supabase.from('payments').select('*').eq('order_id', n.order_id).maybeSingle()
+  const { data: pay, error: lookupError } = await supabase.from('payments').select('*').eq('order_id', n.order_id).maybeSingle()
+  if (lookupError) { console.error('payment lookup failed', lookupError.code); return json({ error: 'payment lookup failed' }, 503) }
   if (!pay) return json({ ok: true, ignored: 'unknown order' }) // 200 agar Midtrans berhenti mengirim ulang
 
   // Jangan percaya isi notifikasi: ambil status resmi dari Midtrans dan cocokkan jumlahnya
   let s
   try { s = await getStatus(n.order_id) } catch (e) { console.error(e); return json({ error: 'status check failed' }, 502) }
-  if (Math.round(Number(s.gross_amount)) !== Math.round(Number(pay.amount))) {
-    await supabase.from('payments').update({ status: 'amount_mismatch', raw: s, updated_at: new Date().toISOString() }).eq('id', pay.id)
+  if (!s || s.order_id !== pay.order_id || (s.currency !== undefined && s.currency !== 'IDR') || typeof s.transaction_status !== 'string' || !s.transaction_status || rupiahAmount(s.gross_amount) === null || rupiahAmount(pay.amount) === null) {
+    return json({ error: 'invalid payment status response' }, 502)
+  }
+  if (!paymentMatches(s, pay)) {
+    const { error: mismatchError } = await supabase.from('payments').update({ status: 'amount_mismatch', raw: s, updated_at: new Date().toISOString() }).eq('id', pay.id)
+    if (mismatchError) { console.error('payment mismatch update failed', mismatchError.code); return json({ error: 'payment update failed' }, 503) }
     return json({ ok: true, ignored: 'amount mismatch' })
   }
 
   const paid = isPaid(s)
-  await supabase.from('payments').update({
+  const { error: updateError } = await supabase.from('payments').update({
     status: s.transaction_status, payment_type: s.payment_type || null, raw: s, updated_at: new Date().toISOString(),
     ...(paid && !pay.paid_at ? { paid_at: s.settlement_time ? new Date(s.settlement_time.replace(' ', 'T') + '+07:00').toISOString() : new Date().toISOString() } : {}),
   }).eq('id', pay.id)
+  if (updateError) { console.error('payment update failed', updateError.code); return json({ error: 'payment update failed' }, 503) }
 
   if (paid && pay.matter_id) {
     // payment_order_id unik: notifikasi ganda tidak bisa mencatat dana dua kali
