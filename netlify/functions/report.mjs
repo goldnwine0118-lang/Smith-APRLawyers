@@ -1,3 +1,4 @@
+import { readJsonObject } from '../lib/request-security.mjs'
 import { db, authenticate, isStaff, json } from '../lib/lib.mjs'
 import { expenseReport, progressReport, stampTime } from '../lib/pdf.mjs'
 
@@ -11,8 +12,8 @@ export default async (req) => {
   if (!auth) return json({ error: 'unauthorized' }, 401)
   if (!isStaff(auth.profile)) return json({ error: 'forbidden' }, 403)
 
-  let body
-  try { body = await req.json() } catch { return json({ error: 'bad request' }, 400) }
+  const body = await readJsonObject(req)
+  if (!body) return json({ error: 'bad request' }, 400)
   const { matter_id, kind, request_id } = body
   const lang = body.lang === 'en' ? 'en' : 'id'
   if (!UUID.test(matter_id || '') || !['dana', 'progres'].includes(kind)) return json({ error: 'bad request' }, 400)
