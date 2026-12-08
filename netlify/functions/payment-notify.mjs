@@ -1,3 +1,4 @@
+import { readJsonObject } from '../lib/request-security.mjs'
 import { db, json } from '../lib/lib.mjs'
 import { validSignature, getStatus, isPaid } from '../lib/midtrans.mjs'
 
@@ -5,8 +6,8 @@ import { validSignature, getStatus, isPaid } from '../lib/midtrans.mjs'
 // Settings > Payment > Notification URL = https://<situs>/.netlify/functions/payment-notify
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
-  let n
-  try { n = await req.json() } catch { return json({ error: 'bad request' }, 400) }
+  const n = await readJsonObject(req)
+  if (!n) return json({ error: 'bad request' }, 400)
   if (!validSignature(n)) return json({ error: 'invalid signature' }, 403)
 
   const supabase = db()
