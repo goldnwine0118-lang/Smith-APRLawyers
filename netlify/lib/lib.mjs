@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
+import { authenticateWith } from './auth-security.mjs'
 
 export const db = () =>
   createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -30,15 +31,8 @@ export const webSearchEnabled = () => aiProvider() !== 'openrouter' || process.e
 
 // Memverifikasi token pengguna; mengembalikan { user, profile } atau null
 export async function authenticate(req) {
-  const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
-  if (!token) return null
-  const supabase = db()
-  const { data, error } = await supabase.auth.getUser(token)
-  if (error || !data?.user) return null
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).single()
-  return { user: data.user, profile }
+  return authenticateWith(req, db)
 }
-
 export const isStaff = (profile) => ['owner', 'lawyer', 'staff'].includes(profile?.role)
 
 // Token untuk panggilan antar-fungsi (learn-daily -> smith-background). Diturunkan dari
