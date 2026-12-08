@@ -1,19 +1,23 @@
 name: Node.js CI
 on:
   push:
-    branches: [main, feature/free-first-ai]
+    branches: [main, feature/free-first-ai, 'fix/**']
   pull_request:
-    branches: [main]
+    branches: [main, feature/free-first-ai]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: npm test
+          node-version: '20'
       - run: if test -f package-lock.json; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npm test
       - run: npm run build
