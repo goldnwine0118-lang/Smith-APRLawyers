@@ -1,4 +1,4 @@
-import { paymentMatches, rupiahAmount } from '../lib/payment-security.mjs'
+import { paymentMatches, rupiahAmount, hasUnconfirmedSuccess, settlementTimestamp } from '../lib/payment-security.mjs'
 import { readJsonObject } from '../lib/request-security.mjs'
 import { db, json } from '../lib/lib.mjs'
 import { validSignature, getStatus, isPaid } from '../lib/midtrans.mjs'
@@ -28,10 +28,13 @@ export default async (req) => {
     return json({ ok: true, ignored: 'amount mismatch' })
   }
 
+  if (hasUnconfirmedSuccess(s)) return json({ error: 'payment confirmation incomplete' }, 502)
   const paid = isPaid(s)
+  const paidAt = paid && !pay.paid_at ? settlementTimestamp(s.settlement_time) : null
+  if (paid && !pay.paid_at && !paidAt) return json({ error: 'invalid settlement time' }, 502)
   const { error: updateError } = await supabase.from('payments').update({
     status: s.transaction_status, payment_type: s.payment_type || null, raw: s, updated_at: new Date().toISOString(),
-    ...(paid && !pay.paid_at ? { paid_at: s.settlement_time ? new Date(s.settlement_time.replace(' ', 'T') + '+07:00').toISOString() : new Date().toISOString() } : {}),
+    ...(paidAt ? { paid_at: paidAt } : {}),
   }).eq('id', pay.id)
   if (updateError) { console.error('payment update failed', updateError.code); return json({ error: 'payment update failed' }, 503) }
 
