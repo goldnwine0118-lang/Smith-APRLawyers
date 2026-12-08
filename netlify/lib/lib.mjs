@@ -50,8 +50,8 @@ export function internalToken() {
 export function isInternal(req) {
   const expected = internalToken()
   const got = req.headers.get('x-smith-internal') || ''
-  if (!expected || got.length !== expected.length) return false
-  return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected))
+  if (!expected || !/^[a-f0-9]{64}$/.test(got)) return false
+  return crypto.timingSafeEqual(Buffer.from(got, 'hex'), Buffer.from(expected, 'hex'))
 }
 
 // Kelengkapan konfigurasi server (hanya ya/tidak, tanpa nilai rahasia)
@@ -82,8 +82,11 @@ const OFFICIAL = [
 export function tierFor(url) {
   if (!url) return 'user'
   try {
-    const host = new URL(url).hostname
-    return OFFICIAL.some((d) => host === d || host.endsWith('.' + d)) ? 'official' : 'secondary'
+    const parsed = new URL(url)
+    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return 'secondary'
+    const host = parsed.hostname.toLowerCase().replace(/\.$/, '')
+    const isJdih = host === 'jdih.go.id' || (host.startsWith('jdih.') && host.endsWith('.go.id'))
+    return isJdih || OFFICIAL.some((d) => host === d || host.endsWith('.' + d)) ? 'official' : 'secondary'
   } catch {
     return 'secondary'
   }
