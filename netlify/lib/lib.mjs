@@ -75,7 +75,7 @@ export function todayJakarta() {
 
 // Domain yang dianggap sumber resmi untuk penandaan kepercayaan
 const OFFICIAL = [
-  'peraturan.go.id', 'jdih.', 'mahkamahagung.go.id', 'putusan3.mahkamahagung.go.id',
+  'peraturan.go.id', 'mahkamahagung.go.id', 'putusan3.mahkamahagung.go.id',
   'mkri.id', 'setneg.go.id', 'dpr.go.id', 'kemenkum.go.id', 'ahu.go.id', 'bpk.go.id',
   'ojk.go.id', 'bi.go.id', 'atrbpn.go.id', 'komisiyudisial.go.id',
 ]
@@ -83,7 +83,7 @@ export function tierFor(url) {
   if (!url) return 'user'
   try {
     const host = new URL(url).hostname
-    return OFFICIAL.some((d) => host.includes(d)) ? 'official' : 'secondary'
+    return OFFICIAL.some((d) => host === d || host.endsWith('.' + d)) ? 'official' : 'secondary'
   } catch {
     return 'secondary'
   }
