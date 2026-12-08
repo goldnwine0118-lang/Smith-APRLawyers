@@ -24,5 +24,5 @@ for (const [name,s] of [['wrong order',{...base,order_id:'OTHER'}],['fractional 
   test(name, () => assert.equal(paymentMatches(s,pay),false))
 }
 for (const [status, fraud, expected] of [['settlement',undefined,true],['capture','accept',true],['settlement','challenge',false],['capture','deny',false],['pending',undefined,false],['refund',undefined,false]]) {
-  test(`${status} ${fraud}`, () => assert.equal(isPaidStatus({transaction_status:status,fraud_status:fraud}),expected))
+  test(`${status} ${fraud}`, () => assert.equal(isPaidStatus({transaction_status:status,fraud_status:fraud,status_code:'200'}),expected))
 }
