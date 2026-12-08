@@ -2,6 +2,7 @@ import { readJsonObject } from '../lib/request-security.mjs'
 import crypto from 'node:crypto'
 import { db, authenticate, isStaff, json } from '../lib/lib.mjs'
 import { createSnap } from '../lib/midtrans.mjs'
+import { NEW_TOP_UPS_ENABLED, NEW_TOP_UPS_PAUSED_MESSAGE } from '../../shared/top-up-policy.mjs'
 
 // Staf membuat tagihan top-up dana perkara; hasilnya tautan pembayaran Midtrans untuk dikirim ke klien.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -9,6 +10,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
+  if (!NEW_TOP_UPS_ENABLED) {
+    const response = json({ error: NEW_TOP_UPS_PAUSED_MESSAGE, code: 'top_up_paused' }, 503)
+    response.headers.set('Cache-Control', 'no-store')
+    return response
+  }
   const auth = await authenticate(req)
   if (!auth) return json({ error: 'unauthorized' }, 401)
   if (!isStaff(auth.profile)) return json({ error: 'forbidden' }, 403)

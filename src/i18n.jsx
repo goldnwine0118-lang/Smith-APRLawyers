@@ -101,6 +101,7 @@ const EN = {
   'Riwayat unduhan': 'Download history', 'disetujui': 'approved', 'ditolak': 'rejected', 'diunduh': 'downloaded',
   'Top-up dana (pembayaran online)': 'Fund top-up (online payment)', 'Muat ulang': 'Refresh',
   'Buat tautan pembayaran aman (Midtrans: transfer bank/VA, QRIS, e-wallet, kartu) lalu kirim ke klien. Dana tercatat otomatis sebagai titipan klien setelah pembayaran terverifikasi.': 'Create a secure payment link (Midtrans: bank transfer/VA, QRIS, e-wallets, cards) and send it to the client. Funds are recorded automatically as a client deposit once the payment is verified.',
+  'Pembuatan tagihan top-up baru dijeda sementara. Tagihan yang sudah ada tetap dapat dibayar sesuai masa berlakunya.': 'New top-up invoices are temporarily paused. Existing invoices can still be paid until they expire.',
   'Buat tagihan top-up': 'Create top-up invoice', 'Nama pembayar': 'Payer name', 'Email pembayar (opsional)': 'Payer email (optional)', 'Catatan (opsional)': 'Note (optional)',
   'Buat tautan pembayaran': 'Create payment link', 'Minimal Rp10.000.': 'Minimum Rp10,000.', 'Salin tautan': 'Copy link', 'Tersalin': 'Copied', 'Buka': 'Open',
   'Menunggu pembayaran': 'Awaiting payment', 'Lunas': 'Paid', 'Kedaluwarsa': 'Expired', 'Dibatalkan': 'Cancelled', 'Ditolak': 'Declined', 'Gagal': 'Failed',

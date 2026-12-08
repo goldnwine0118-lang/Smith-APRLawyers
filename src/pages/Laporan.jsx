@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '../supabase'
 import { callFn, fmtDate, fmtDateTime, rp, parseRp } from '../api'
 import { useLang } from '../i18n'
+import { NEW_TOP_UPS_ENABLED, NEW_TOP_UPS_PAUSED_MESSAGE } from '../../shared/top-up-policy.mjs'
 
 const KIND = { dana: 'Laporan pengeluaran', progres: 'Laporan progres & pembaruan' }
 
@@ -153,6 +154,7 @@ export function TopUp({ m, onPaid }) {
 
   async function create(e) {
     e.preventDefault(); setMsg('')
+    if (!NEW_TOP_UPS_ENABLED) return
     const amount = parseRp(f.amount)
     if (!amount || amount < 10000) return setMsg(t('Minimal Rp10.000.'))
     setBusy(true)
@@ -173,9 +175,11 @@ export function TopUp({ m, onPaid }) {
         <strong>{t('Top-up dana (pembayaran online)')}</strong>
         <button className="link" onClick={refresh}>{t('Muat ulang')}</button>
       </div>
+      {NEW_TOP_UPS_ENABLED ? (
       <p className="small muted">{t('Buat tautan pembayaran aman (Midtrans: transfer bank/VA, QRIS, e-wallet, kartu) lalu kirim ke klien. Dana tercatat otomatis sebagai titipan klien setelah pembayaran terverifikasi.')}</p>
-      {!open && <button className="primary sm" onClick={() => setOpen(true)}>{t('Buat tagihan top-up')}</button>}
-      {open && (
+      ) : <p className="small muted">{t(NEW_TOP_UPS_PAUSED_MESSAGE)}</p>}
+      {NEW_TOP_UPS_ENABLED && !open && <button className="primary sm" onClick={() => setOpen(true)}>{t('Buat tagihan top-up')}</button>}
+      {NEW_TOP_UPS_ENABLED && open && (
         <form className="stack" onSubmit={create}>
           <div className="grid2">
             <label>{t('Jumlah (Rp)')}<input inputMode="numeric" required placeholder={t('mis. 1.500.000 atau 1,5 juta')} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></label>
