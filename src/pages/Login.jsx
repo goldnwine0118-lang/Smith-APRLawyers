@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { supabase } from '../supabase'
+import { runAuthRequest } from '../auth-feedback'
 import Logo from '../Logo'
 import { useLang, LangSwitch } from '../i18n'
 
@@ -17,12 +18,16 @@ export default function Login() {
   async function submit(e) {
     e.preventDefault()
     setBusy(true); setMsg('')
-    const { error } =
-      mode === 'masuk' ? await supabase.auth.signInWithPassword({ email, password })
-        : mode === 'lupa' ? await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
-          : await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } })
-    setBusy(false)
-    if (error) setMsg(error.message)
+    let issue
+    try {
+      issue = await runAuthRequest(() =>
+        mode === 'masuk' ? supabase.auth.signInWithPassword({ email, password })
+          : mode === 'lupa' ? supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+            : supabase.auth.signUp({ email, password, options: { data: { full_name: name } } }))
+    } finally {
+      setBusy(false)
+    }
+    if (issue) setMsg(t(issue))
     else if (mode === 'daftar') setMsg(t('Pendaftaran berhasil. Bila diminta, periksa email untuk konfirmasi, lalu masuk.'))
     else if (mode === 'lupa') setMsg(t('Bila email terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Periksa kotak masuk Anda.'))
   }
@@ -45,12 +50,12 @@ export default function Login() {
           {mode !== 'lupa' && <input type="password" placeholder={t('Kata sandi')} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} />}
           <button className="primary" disabled={busy}>{mode === 'masuk' ? t('Masuk') : mode === 'lupa' ? t('Kirim tautan reset') : t('Daftar')}</button>
         </form>
-        {msg && <p className="note">{msg}</p>}
+        {msg && <p className="note" role="status">{msg}</p>}
         <div className="login-links">
-          <button className="link" onClick={() => { setMode(mode === 'masuk' ? 'daftar' : 'masuk'); setMsg('') }}>
+          <button className="link" disabled={busy} onClick={() => { setMode(mode === 'masuk' ? 'daftar' : 'masuk'); setMsg('') }}>
             {mode === 'masuk' ? t('Belum punya akun? Daftar') : t('Sudah punya akun? Masuk')}
           </button>
-          {mode === 'masuk' && <button className="link" onClick={() => { setMode('lupa'); setMsg('') }}>{t('Lupa kata sandi?')}</button>}
+          {mode === 'masuk' && <button className="link" disabled={busy} onClick={() => { setMode('lupa'); setMsg('') }}>{t('Lupa kata sandi?')}</button>}
         </div>
         <p className="version-line">Smith {VERSION} · APR Lawyers</p>
       </div>
@@ -69,9 +74,13 @@ export function SetPassword({ onDone }) {
     e.preventDefault(); setMsg('')
     if (p1 !== p2) return setMsg(t('Kedua kata sandi tidak sama.'))
     setBusy(true)
-    const { error } = await supabase.auth.updateUser({ password: p1 })
-    setBusy(false)
-    if (error) return setMsg(error.message)
+    let issue
+    try {
+      issue = await runAuthRequest(() => supabase.auth.updateUser({ password: p1 }))
+    } finally {
+      setBusy(false)
+    }
+    if (issue) return setMsg(t(issue))
     window.history.replaceState(null, '', window.location.pathname)
     onDone()
   }
@@ -84,7 +93,7 @@ export function SetPassword({ onDone }) {
         <input type="password" placeholder={t('Ulangi kata sandi baru')} value={p2} onChange={(e) => setP2(e.target.value)} required minLength={8} autoComplete="new-password" />
         <button className="primary wide" disabled={busy}>{busy ? t('Memproses…') : t('Simpan kata sandi')}</button>
       </form>
-      {msg && <p className="error">{msg}</p>}
+      {msg && <p className="error" role="status">{msg}</p>}
     </div>
   )
 }
