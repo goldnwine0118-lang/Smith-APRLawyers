@@ -9,8 +9,8 @@ Kandidat baru untuk Smith-APRLawyers: satu percakapan untuk instruksi, pencarian
 ## Batas kandidat
 - Ollama khusus Smith berjalan di loopback dengan cloud dimatikan. Tidak ada fallback, permintaan web, alat shell, integrasi akun, API berbayar, atau perubahan produksi.
 - Mendukung UTF-8 TXT/MD/CSV/JSON, maksimal 12 berkas, 60.000 karakter per berkas. Bukan OCR dan belum membaca PDF atau Word. Kronologi bawaan mengambil tanggal ISO YYYY-MM-DD; kutipan merujuk ke baris sumber. Tanda kutip menunjukkan isi dokumen, bukan validasi fakta.
-- Paket harus disetujui ulang setelah diubah. Pesan, berkas, dan hasil tidak disimpan oleh aplikasi; menutup atau memuat ulang tab menghapus sesi. Unduhan TXT tetap berada pada perangkat. Periksa hasil sebelum dipakai atau dibagikan. Gunakan data fiktif sampai penerapan aman dan pengujian akses selesai.
-- Kecepatan bergantung pada perangkat, model, dan ukuran konteks; pemuatan pertama mungkin lebih lambat. Belum ada login/staging, sinkronisasi, Word/PDF, atau Hermes sebagai lingkungan eksekusi.
+- Paket harus disetujui ulang setelah diubah. Pesan, berkas, dan hasil tidak disimpan oleh aplikasi; menutup atau memuat ulang tab menghapus sesi. Ekspor Word dan PDF (pilih Simpan sebagai PDF dari dialog cetak) tetap berada pada perangkat. Periksa hasil sebelum dipakai atau dibagikan. Gunakan data fiktif sampai penerapan aman dan pengujian akses selesai.
+- Kecepatan bergantung pada perangkat, model, dan ukuran konteks; pemuatan pertama mungkin lebih lambat. Belum ada login/staging, sinkronisasi, pembacaan bukti Word/PDF, atau Hermes sebagai lingkungan eksekusi.
 - Referensi integrasi: [Ollama Chat API](https://docs.ollama.com/api/chat), [Ollama Tool Calling](https://docs.ollama.com/capabilities/tool-calling).
 
 ## Uji

@@ -1,3 +1,4 @@
+import {draftWord} from './word.js';
 const $=id=>document.getElementById(id), history=[], packet=[];
 let active=null, approved=null, revision=0, ready=false;
 const status=(s,error=false)=>{$('status').textContent=s;$('status').classList.toggle('error',error)};
@@ -54,7 +55,7 @@ $('demo').onclick=()=>{
 $('draft').onclick=()=>{$('prompt').value='Siapkan draf surat permintaan klarifikasi. Gunakan placeholder untuk fakta yang belum saya berikan.';$('prompt').focus()};
 function scroll(){requestAnimationFrame(()=>{const f=$('feed');f.scrollTop=f.scrollHeight; if(innerWidth<=720) $('messages').lastElementChild?.scrollIntoView({block:'nearest'});});}
 function article(role,text){const node=el('article','',role);node.append(el('h2',role==='user'?'Anda':'Smith'),el('p',text,'response'));$('messages').append(node);return node;}
-function download(label,content){const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download=label;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function download(label,content){const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download=label;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function send(){
  if(active)return;
  const prompt=$('prompt').value.trim();if(!prompt)return;
@@ -95,7 +96,7 @@ async function send(){
   if([...result.matchAll(/\[(B\d+:\d+)\]/g)].some(m=>!verified.has(m[1])))answer.append(el('p','Ada rujukan dalam jawaban yang tidak cocok dengan kutipan yang ditemukan. Jangan gunakan rujukan tersebut.','error'));
   const actions=el('div','','tools');
   const exportText=result+(sources.length?'\n\nKutipan yang ditemukan:\n'+sources.map(s=>'['+s.ref+'] '+s.name+' — '+s.quote).join('\n'):'');
-  actions.append(button('Salin',async()=>{try{await navigator.clipboard.writeText(exportText);status('Jawaban disalin.')}catch{status('Tidak bisa menyalin otomatis. Gunakan Unduh draf.',true)}}),button('Unduh draf',()=>download('Draf-Smith.txt',exportText)));answer.append(actions);status('Selesai · diproses secara lokal');
+  actions.append(button('Salin',async()=>{try{await navigator.clipboard.writeText(exportText);status('Jawaban disalin.')}catch{status('Tidak bisa menyalin otomatis. Gunakan tombol Word.',true)}}),button('Word',()=>download('Draf-Smith.docx',draftWord(exportText))),button('PDF',()=>{const printed=$('printArea');printed.replaceChildren(el('h1','Draf Smith'),el('p','Dihasilkan dengan bantuan AI · Perlu diperiksa sebelum digunakan'),el('pre',exportText));window.print();}));answer.append(actions);status('Selesai · diproses secara lokal');
  }catch(e){const why=e.name==='AbortError'?'Tugas dihentikan.':e.message;answer.append(el('p',why+(result?' Jawaban di atas belum selesai.':''),'error'));$('prompt').value=prompt;status(why,true);}
  finally{active=null;render();health();scroll();}
 }

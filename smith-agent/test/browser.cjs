@@ -19,7 +19,15 @@ const http='http://127.0.0.1:4175';
   await page.getByText('konfirmasi [B1:2]',{exact:false}).waitFor();
   await page.getByText('Kutipan yang ditemukan · 3',{exact:true}).click();
   await page.getByText(/\[B1:2\].*Contoh-fiktif/).waitFor();
-  const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Unduh draf'}).click()]);a.equal(d.suggestedFilename(),'Draf-Smith.txt');
+  const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Word'}).click()]);a.equal(d.suggestedFilename(),'Draf-Smith.docx');
+  await d.saveAs('/tmp/Smith-Agent-test.docx');
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.getByRole('button',{name:'PDF',exact:true}).click();
+  await page.emulateMedia({media:'print'});
+  await page.locator('#printArea h1').waitFor();
+  const pdf=await page.pdf({path:'/tmp/Smith-Agent-test.pdf'});a.equal(pdf.subarray(0,4).toString(),'%PDF');
+  await page.emulateMedia({media:'screen'});
+
   await page.getByRole('button',{name:'Hapus'}).click();
   await page.locator('#files').setInputFiles({name:'tambahan.txt',mimeType:'text/plain',buffer:Buffer.from('2026-11-12 isi baru')});
   await page.getByText('Paket belum disetujui',{exact:true}).waitFor();

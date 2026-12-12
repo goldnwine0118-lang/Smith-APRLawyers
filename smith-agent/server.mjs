@@ -6,7 +6,7 @@ const base='http://127.0.0.1:'+Number(process.env.SMITH_OLLAMA_PORT||11434);
 const model=process.env.SMITH_MODEL||'qwen2.5:3b';
 if(!Number.isInteger(port)||port<1||port>65535||!(/^[a-z0-9][a-z0-9._/-]*(?::[a-z0-9._-]+)?$/i.test(model))||/cloud/i.test(model))throw Error('Gunakan model lokal dan port valid.');
 const host='127.0.0.1:'+port;
-const files=new Map([['/','index.html'],['/app.js','app.js'],['/app.css','app.css']]);
+const files=new Map([['/','index.html'],['/app.js','app.js'],['/app.css','app.css'],['/word.js','word.js']]);
 const mime={html:'text/html',js:'text/javascript',css:'text/css'};
 const headers={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"};
 const json=(res,code,data)=>{res.writeHead(code,{...headers,'content-type':'application/json'});res.end(JSON.stringify(data));};
