@@ -18,14 +18,6 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 3. Pembayaran top-up (Midtrans): isi `MIDTRANS_SERVER_KEY` (dari dashboard Midtrans > Settings > Access Keys) dan `MIDTRANS_IS_PRODUCTION` (`false` untuk uji coba sandbox, `true` untuk transaksi sungguhan). Di dashboard Midtrans > Settings > Payment > Notification URL, isi `https://<situs-anda>/.netlify/functions/payment-notify`.
 4. Deploy ulang. Fungsi `learn-daily` otomatis berjalan tiap hari 05:00 WIB (Smith belajar mandiri).
 
-## 2a. Frontend Vercel + backend Netlify
-Repository ini memakai Netlify Functions, termasuk pemrosesan Smith di latar belakang dan jadwal `learn-daily`. Untuk memakai domain frontend Vercel tanpa memigrasikan backend:
-1. Deploy repository ini ke Netlify sesuai langkah di atas; Netlify tetap menjadi pemilik fungsi dan jadwal.
-2. Deploy repository yang sama ke Vercel dengan build `npm run build` dan output `dist`.
-3. Di Vercel, atur `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` seperti di Netlify. Proxy memakai `https://smith-apr-lawyers.netlify.app` secara default; jika domain situs Netlify berbeda, tambahkan `SMITH_NETLIFY_SITE_URL` dengan origin yang benar (tanpa path). `vercel.json` meneruskan endpoint fungsi yang dipakai aplikasi ke backend Netlify.
-4. Atur Supabase Authentication > URL Configuration agar Site URL memakai domain frontend Vercel. Jika memakai Midtrans, Notification URL dapat memakai `https://<domain-vercel>/.netlify/functions/payment-notify`.
-Deploy Netlify lebih dulu dan pastikan endpoint `/.netlify/functions/health` merespons, lalu deploy Vercel. Jangan menaruh kunci server (Anthropic/OpenRouter, Supabase service role, Midtrans) di Vercel; semuanya tetap hanya di Netlify.
-
 ## 3. Setelah jalan
 - Menu **Kantor**: konfirmasi nomor telepon, status Hidayatullah, isi rekening kantor, unggah tanda tangan tiap advokat dan atur izin pemakaian.
 - Menu **Draft**: unggah contoh draft (.docx) agar Smith mempelajari gaya kantor.

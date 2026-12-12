@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "netlify dev",
     "build": "vite build",
-    "preview": "vite preview",
-    "test": "node --test"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@anthropic-ai/sdk": ">=0.40.0 <1.0.0",
