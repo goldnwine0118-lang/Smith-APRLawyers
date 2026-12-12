@@ -64,7 +64,7 @@ async function send(){
  const answer=article('assistant','');const output=answer.querySelector('.response'), steps=el('div','','steps');
  answer.prepend(steps);const messages=[...history.slice(-14),{role:'user',content:prompt}];
  active=new AbortController();render();status('Smith sedang bekerja…');scroll();
- let done=false,result='',sources=[];
+ let done=false,result='',sources=[],timeline=[];
  try{
   const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},signal:active.signal,body:JSON.stringify({messages,files:packet,approved})});
   if(!r.ok)throw Error((await r.json()).error);
@@ -76,9 +76,10 @@ async function send(){
     else if(event.type==='step'){steps.append(el('div','✓ '+event.text+(event.count==null?'':' · '+event.count)));}
     else if(event.type==='sources')sources=event.rows;
     else if(event.type==='timeline'){
+     timeline=event.rows;
      const details=el('details','','sources'),list=el('ol');
      details.open=true;scroll();
-     details.append(el('summary','Kronologi dari tanggal dalam bukti · '+event.rows.length));
+     details.append(el('summary','Kronologi sumber (lama → baru) · '+event.rows.length));
      for(const row of event.rows)list.append(el('li',row.date+' · ['+row.ref+'] '+row.quote));
      details.append(list);answer.insertBefore(details,output);
     }
@@ -96,7 +97,7 @@ async function send(){
   const verified=new Set(sources.map(s=>s.ref));
   if([...result.matchAll(/\[(B\d+:\d+)\]/g)].some(m=>!verified.has(m[1])))answer.append(el('p','Ada rujukan dalam jawaban yang tidak cocok dengan kutipan yang ditemukan. Jangan gunakan rujukan tersebut.','error'));
   const actions=el('div','','tools');
-  const exportText=result+(sources.length?'\n\nKutipan yang ditemukan:\n'+sources.map(s=>'['+s.ref+'] '+s.name+' — '+s.quote).join('\n'):'');
+  const exportText=(timeline.length?'Kronologi sumber (lama → baru)\n'+timeline.map(s=>s.date+' ['+s.ref+'] '+s.quote).join('\n')+'\n\nCatatan AI:\n':'')+result+(sources.length?'\n\nKutipan yang ditemukan:\n'+sources.map(s=>'['+s.ref+'] '+s.name+' — '+s.quote).join('\n'):'');
   actions.append(button('Salin',async()=>{try{await navigator.clipboard.writeText(exportText);status('Jawaban disalin.')}catch{status('Tidak bisa menyalin otomatis. Gunakan tombol Word.',true)}}),button('Word',()=>download('Draf-Smith.docx',draftWord(exportText))),button('PDF',()=>{const printed=$('printArea');printed.replaceChildren(el('h1','Draf Smith'),el('p','Dihasilkan dengan bantuan AI · Perlu diperiksa sebelum digunakan'),el('pre',exportText));window.print();}));answer.append(actions);status('Selesai · diproses secara lokal');
  }catch(e){const why=e.name==='AbortError'?'Tugas dihentikan.':e.message;answer.append(el('p',why+(result?' Jawaban di atas belum selesai.':''),'error'));$('prompt').value=prompt;status(why,true);}
  finally{active=null;render();health();scroll();}
