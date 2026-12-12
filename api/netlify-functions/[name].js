@@ -19,7 +19,7 @@ export default async function handler(req, res) {
 
   let backend
   try {
-    backend = new URL(process.env.SMITH_NETLIFY_SITE_URL || '')
+    backend = new URL(process.env.SMITH_NETLIFY_SITE_URL || 'https://smith-apr-lawyers.netlify.app')
     if (backend.protocol !== 'https:' || backend.pathname !== '/' || backend.search || backend.hash || backend.username || backend.password) {
       throw new Error('SMITH_NETLIFY_SITE_URL must be an HTTPS site origin')
     }
