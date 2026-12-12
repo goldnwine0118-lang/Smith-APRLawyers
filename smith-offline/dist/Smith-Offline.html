@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; script-src 'sha256-N2uBnVoPKUBEqr0Db1bul6YC01cgukUO5P20LCukYec='; style-src 'sha256-WJ2eWo04FHjGlVLMP3H+yU+ikqdViPMGvgBbMQKLpWc='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; script-src 'sha256-WyXhUOZUAXqTjCx3YfKs4m1eTXVrjdmvmjIyaA69hHk='; style-src 'sha256-WJ2eWo04FHjGlVLMP3H+yU+ikqdViPMGvgBbMQKLpWc='">
 <title>Smith | Ruang Perkara Lokal</title>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#172426;background:#f4f4ee;--ink:#172426;--green:#134e41;--line:#d9ded2;--white:#fff}*{box-sizing:border-box}body{margin:0}header{background:#142f29;color:#fff}.bar,main,footer{max-width:1120px;margin:auto;padding:16px 24px}.bar,.summary,.row,.actions,.section-title{display:flex;gap:12px;align-items:center}.bar,.summary{justify-content:space-between}.brand{display:flex;align-items:center;gap:10px}.brand span,.section-title span{background:#d7eadb;color:#193e32;border-radius:8px;padding:8px 11px;font-weight:800}.brand small{display:block;color:#c8ddd1}.tag{border:1px solid currentColor;border-radius:99px;padding:5px 9px;font-size:.72rem;font-weight:750;white-space:nowrap}.hero{padding:35px 0 16px}.hero h1{font-family:Georgia,serif;font-size:clamp(2.6rem,7vw,4.7rem);font-weight:500;margin:6px 0 10px;letter-spacing:-.055em}.eyebrow{font-size:.75rem;letter-spacing:.12em;color:var(--green);font-weight:800;margin:0}.notice{background:#fff4d8;padding:14px 16px;border-radius:10px;color:#553c12;margin:0 0 14px}.layout{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start}.panel{padding:18px;border:1px solid var(--line);background:var(--white);border-radius:13px;margin-bottom:14px}.panel p,.hero p{line-height:1.5}.panel h2,.summary h2{margin:0;font-size:1.35rem}.summary{padding:5px 0 14px}.summary h2{overflow-wrap:anywhere}.casebar h2{margin-bottom:12px}input,textarea,select,button{font:inherit}input,textarea,select{padding:8px;border:1px solid #a9b7ad;border-radius:7px;background:#fff;color:var(--ink);width:100%;margin:4px 0 10px}button{background:var(--green);border:1px solid var(--green);color:#fff;border-radius:7px;padding:9px 13px;cursor:pointer;font-weight:650}.casebar button{width:100%;margin:0 0 14px}.secondary{background:#fff;color:var(--green)}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #7d5315;outline-offset:2px}.row label{flex:1}.actions{flex-wrap:wrap}.item{border-top:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}.item p{margin:4px 0 8px;white-space:pre-wrap}.item button{font-size:.82rem}.item summary{cursor:pointer;padding:5px 0}.item pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7f3;padding:8px}.item input[type=checkbox]{width:auto;margin:4px 5px 8px 0}.item label{display:block}.bad{color:#852c21}ul,ol{padding-left:24px}footer{font-size:.82rem;color:#485e55}#status:not(:empty){padding:9px 0;color:var(--green)}#report{display:none}
 @media(max-width:690px){.layout{grid-template-columns:1fr}.casebar{margin-bottom:0}.bar,main,footer{padding-left:14px;padding-right:14px}.row{flex-wrap:wrap}.row label{min-width:140px}}
@@ -21,7 +21,7 @@
 <div class="summary"><div><p class="eyebrow">PERKARA AKTIF</p><h2 id="title"></h2></div><span class="tag" id="revision"></span></div>
 <section class="panel"><div class="section-title"><span>01</span><h2>Kronologi</h2></div><form id="event-form"><div class="row"><label>Tanggal<input name="date" type="date" required></label><label>Kategori<select name="category"><option>Fakta</option><option>Keterangan</option><option>Dugaan</option></select></label></div><label>Sumber<input name="source" maxlength="240" required placeholder="Contoh: catatan rapat, hal. 2"></label><label>Catatan<textarea name="note" maxlength="3000" rows="3" required></textarea></label><button>Tambah catatan</button></form><ol id="events"></ol></section>
 <section class="panel"><div class="section-title"><span>02</span><h2>Checklist bukti</h2></div><p>TXT, MD, CSV, JSON UTF-8. Maksimal 1 MiB per berkas dan 20 berkas per perkara. DOCX dan PDF belum didukung.</p><label for="evidence">Baca salinan dari perangkat</label><input id="evidence" type="file" multiple><ul id="files"></ul></section>
-<section class="panel"><div class="section-title"><span>03</span><h2>Persetujuan dan ekspor</h2></div><p>Setiap perubahan kronologi atau berkas membatalkan persetujuan paket sebelumnya.</p><p id="review-info"></p><div class="actions"><button id="approve" type="button">Setujui paket saat ini</button><button id="json" type="button" class="secondary">Unduh ringkasan JSON</button><button id="pdf" type="button" class="secondary">Cetak / Simpan PDF</button></div></section>
+<section class="panel"><div class="section-title"><span>03</span><h2>Persetujuan dan ekspor</h2></div><p>Setiap perubahan kronologi atau berkas membatalkan persetujuan paket sebelumnya.</p><p id="review-info"></p><div class="actions"><button id="approve" type="button">Setujui paket saat ini</button><button id="json" type="button" class="secondary">Unduh ringkasan JSON</button><button id="word" type="button" class="secondary">Unduh Word</button><button id="pdf" type="button" class="secondary">Cetak / Simpan PDF</button></div></section>
 </div></div></main><article id="report" aria-label="Ringkasan manual"></article>
 <footer>Smith • Pratinjau untuk pengujian lokal. Tidak terhubung ke Smith produksi.</footer>
 <script>'use strict';
@@ -71,6 +71,45 @@ async function makeReceipt(c) {
   return {format:'smith-offline-receipt-v1',kind:'Ringkasan manual, bukan analisis AI',title:c.title,...c.review,events:orderEvents(c.events),files:c.files.map(({name,size,sha256})=>({name,size,sha256,status:'dibaca dan ditinjau'}))}
 }
 
+const wordMime='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const encoder=new TextEncoder()
+const xml=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
+function crc32(data){
+  let crc=-1
+  for(const byte of data){crc^=byte;for(let i=0;i<8;i++)crc=(crc>>>1)^(-(crc&1)&0xedb88320)}
+  return (crc^-1)>>>0
+}
+function zipStore(files){
+  const local=[],central=[]
+  let offset=0,centralSize=0
+  const put=(bytes,index,num,n=2)=>{const view=new DataView(bytes.buffer);n===2?view.setUint16(index,num,true):view.setUint32(index,num,true)}
+  for(const [path,content] of Object.entries(files)){
+    const name=encoder.encode(path),data=encoder.encode(content),crc=crc32(data)
+    const a=new Uint8Array(30+name.length)
+    put(a,0,0x04034b50,4);put(a,4,20);put(a,12,33);put(a,14,crc,4);put(a,18,data.length,4);put(a,22,data.length,4);put(a,26,name.length);a.set(name,30)
+    local.push(a,data)
+    const b=new Uint8Array(46+name.length)
+    put(b,0,0x02014b50,4);put(b,4,20);put(b,6,20);put(b,14,33);put(b,16,crc,4);put(b,20,data.length,4);put(b,24,data.length,4);put(b,28,name.length);put(b,42,offset,4);b.set(name,46)
+    central.push(b);centralSize+=b.length;offset+=a.length+data.length
+  }
+  const end=new Uint8Array(22)
+  put(end,0,0x06054b50,4);put(end,8,central.length);put(end,10,central.length);put(end,12,centralSize,4);put(end,16,offset,4)
+  return new Blob([...local,...central,end],{type:wordMime})
+}
+function receiptWord(r){
+  const p=(text,style='')=>String(text).split(/\r?\n/).map(line=>'<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r>'+style+'<w:t xml:space="preserve">'+xml(line)+'</w:t></w:r></w:p>').join('')
+  const heading='<w:rPr><w:b/><w:sz w:val="28"/></w:rPr>'
+  const normal='<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/></w:rPr>'
+  const intro=p(r.title,'<w:rPr><w:b/><w:sz w:val="42"/></w:rPr>')+p(r.kind,normal)+p('Revisi '+r.revision+' · '+r.at,normal)+p('Sidik paket: '+r.fingerprint,normal)
+  const events=p('Kronologi',heading)+r.events.map(e=>p(e.date+' · '+e.category,heading)+p('Sumber: '+e.source,normal)+p(e.note,normal)).join('')
+  const files=p('Daftar bukti',heading)+r.files.map(f=>p(f.name+' · '+f.size+' byte · '+f.status,normal)+p('SHA-256: '+f.sha256,normal)).join('')
+  return zipStore({
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/document.xml':'<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+intro+events+files+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>'
+  })
+}
+
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(text,fn)=>{const b=node('button',text,'secondary');b.type='button';b.addEventListener('click',fn);return b}
@@ -118,7 +157,7 @@ function render(){
   $('evidence').disabled=reading.has(c.id)
   const errors=reviewProblems(c)
   $('approve').disabled=busy||errors.length>0||Boolean(c.review)
-  $('json').disabled=$('pdf').disabled=busy||!c.review
+  $('json').disabled=$('word').disabled=$('pdf').disabled=busy||!c.review
   $('review-info').textContent=c.review?'Disetujui · revisi '+c.review.revision:c.files.length||c.events.length?(errors.join(' ')||'Paket siap diperiksa dan disetujui.'):'Belum ada paket untuk disetujui.'
 }
 $('case-form').addEventListener('submit',e=>{
@@ -165,10 +204,11 @@ async function exportCurrent(format){
   try{
     const r=await makeReceipt(c)
     if(entries.get(c.id)!==c||activeId!==c.id||reading.has(c.id))return status('Paket berubah. Tinjau ulang.')
-    if(format==='json'){
-      const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)+'\n'],{type:'application/json'}))
-      const link=node('a');link.href=url;link.download='smith-ringkasan-revisi-'+r.revision+'.json';document.body.append(link);link.click();link.remove()
-      setTimeout(()=>URL.revokeObjectURL(url),1000);status('Ringkasan JSON dibuat. Simpan salinan dengan aman.')
+    if(format==='json'||format==='word'){
+      const data=format==='word'?receiptWord(r):new Blob([JSON.stringify(r,null,2)+'\n'],{type:'application/json'})
+      const url=URL.createObjectURL(data)
+      const link=node('a');link.href=url;link.download='smith-ringkasan-revisi-'+r.revision+(format==='word'?'.docx':'.json');document.body.append(link);link.click();link.remove()
+      setTimeout(()=>URL.revokeObjectURL(url),1000);status('Ringkasan dibuat. Simpan salinan dengan aman.')
     }else{
       const report=$('report')
       report.replaceChildren(node('h1',r.title),node('p',r.kind),node('p','Revisi '+r.revision+' · '+r.at),node('p','Sidik paket: '+r.fingerprint),node('h2','Kronologi'))
@@ -180,6 +220,7 @@ async function exportCurrent(format){
   }catch(err){status(err.message)}
 }
 $('json').addEventListener('click',()=>exportCurrent('json'))
+$('word').addEventListener('click',()=>exportCurrent('word'))
 $('pdf').addEventListener('click',()=>exportCurrent('pdf'))
 window.addEventListener('afterprint',()=>$('report').replaceChildren())
 render()

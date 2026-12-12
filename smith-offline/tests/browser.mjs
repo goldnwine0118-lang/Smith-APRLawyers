@@ -3,6 +3,7 @@ import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
+import {execFileSync} from 'node:child_process'
 const require=createRequire(import.meta.url)
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']})
@@ -37,12 +38,29 @@ assert.equal(receipt.kind,'Ringkasan manual, bukan analisis AI')
 assert.equal(receipt.events[0].source,'Sumber uji')
 assert.equal(receipt.files[0].name,'bukti.txt')
 assert.doesNotMatch(JSON.stringify(receipt),/Bukti dummy/)
+const wd=page.waitForEvent('download')
+await page.locator('#word').click()
+const word=await wd
+assert.match(word.suggestedFilename(),/\.docx$/)
+execFileSync('python3',['-c',`import sys,zipfile,xml.etree.ElementTree as E
+with zipfile.ZipFile(sys.argv[1]) as z:
+ assert z.testzip() is None
+ for name in z.namelist(): E.fromstring(z.read(name))
+ root=E.fromstring(z.read('word/document.xml'))
+ text=' '.join(root.itertext())
+ assert '<script>test</script>' in text
+ assert 'Kronologi uji' in text
+ assert 'Bukti dummy' not in text
+`,await word.path()])
+
 await page.evaluate(()=>{window.print=()=>{document.body.dataset.printCalled='true'}})
 await page.locator('#pdf').click()
 await page.locator('body[data-print-called=true]').waitFor({state:'attached'})
 await page.emulateMedia({media:'print'})
 assert.equal(await page.locator('#report').isVisible(),true)
 assert.match(await page.locator('#report').innerText(),/bukti.txt/)
+const pdf=await page.pdf({format:'A4'})
+assert.equal(pdf.subarray(0,4).toString(),'%PDF')
 await page.emulateMedia({media:'screen'})
 await page.getByRole('checkbox',{name:'Saya telah meninjau berkas asli.'}).uncheck()
 assert.equal(await page.locator('#json').isDisabled(),true)
@@ -56,5 +74,5 @@ await page.reload()
 assert.equal(await page.locator('#active').isVisible(),false)
 assert.deepEqual(external,[])
 assert.deepEqual(errors,[])
-console.log('Browser OK: file offline, 375px, 2 perkara, ekspor JSON, tampilan cetak, persetujuan batal, tanpa jaringan atau penyimpanan browser.')
+console.log('Browser OK: file offline, 375px, 2 perkara, ekspor JSON, DOCX, cetak PDF, persetujuan batal, tanpa jaringan atau penyimpanan browser.')
 }finally{await browser.close()}

@@ -6,7 +6,7 @@ Ruang kerja perkara mandiri untuk **data sintetis**. Tidak terhubung ke alamat l
 2. Buat perkara uji. Tambahkan tanggal, kategori (fakta/keterangan/dugaan), sumber, dan catatan kronologi.
 3. Pilih `Bukti-Contoh.txt` atau teks sintetis lain. Aplikasi membaca TXT, MD, CSV, JSON UTF-8 (maksimum 1 MiB per berkas, 20 berkas). Berkas rusak, kosong, terlalu besar, atau tidak didukung tidak dihitung tuntas.
 4. Tinjau berkas asli lalu centang item. Pratinjau di aplikasi hanya 2.000 karakter; label menyatakan jika dipotong. Setelah semua kriteria terpenuhi, pilih **Setujui paket saat ini**.
-5. Simpan ringkasan JSON atau pilih **Cetak / Simpan PDF**. Ringkasan manual menyertakan kronologi, daftar berkas dan sidik SHA-256, bukan isi mentah bukti. Perubahan pada paket membatalkan persetujuannya.
+5. Unduh ringkasan Word (.docx) atau JSON, atau pilih **Cetak / Simpan PDF**. Ringkasan manual menyertakan kronologi, daftar berkas dan sidik SHA-256, bukan isi mentah bukti. Perubahan pada paket membatalkan persetujuannya.
 
 **Penting:** Sesi hanya berada di memori tab. Menutup atau memuat ulang halaman menghapus sesi; berkas ekspor adalah laporan, bukan cadangan yang bisa diimpor. Ekspor tidak terenkripsi dan bisa memuat judul, nama berkas, serta kronologi yang Anda ketik. Jangan masukkan data klien pada versi uji. Ini bukan penyimpanan perkara multi-pengguna, autentikasi, verifikasi keaslian bukti, tanda tangan digital, atau layanan AI.
 

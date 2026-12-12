@@ -1,3 +1,4 @@
+import {receiptWord} from './word.mjs'
 import {MAX_FILES,MAX_PREVIEW,newCase,revise,orderEvents,addEvent,inspectFile,setFileConfirmation,reviewProblems,approve,makeReceipt} from './core.mjs'
 const $=id=>document.getElementById(id)
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
@@ -46,7 +47,7 @@ function render(){
   $('evidence').disabled=reading.has(c.id)
   const errors=reviewProblems(c)
   $('approve').disabled=busy||errors.length>0||Boolean(c.review)
-  $('json').disabled=$('pdf').disabled=busy||!c.review
+  $('json').disabled=$('word').disabled=$('pdf').disabled=busy||!c.review
   $('review-info').textContent=c.review?'Disetujui · revisi '+c.review.revision:c.files.length||c.events.length?(errors.join(' ')||'Paket siap diperiksa dan disetujui.'):'Belum ada paket untuk disetujui.'
 }
 $('case-form').addEventListener('submit',e=>{
@@ -93,10 +94,11 @@ async function exportCurrent(format){
   try{
     const r=await makeReceipt(c)
     if(entries.get(c.id)!==c||activeId!==c.id||reading.has(c.id))return status('Paket berubah. Tinjau ulang.')
-    if(format==='json'){
-      const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)+'\n'],{type:'application/json'}))
-      const link=node('a');link.href=url;link.download='smith-ringkasan-revisi-'+r.revision+'.json';document.body.append(link);link.click();link.remove()
-      setTimeout(()=>URL.revokeObjectURL(url),1000);status('Ringkasan JSON dibuat. Simpan salinan dengan aman.')
+    if(format==='json'||format==='word'){
+      const data=format==='word'?receiptWord(r):new Blob([JSON.stringify(r,null,2)+'\n'],{type:'application/json'})
+      const url=URL.createObjectURL(data)
+      const link=node('a');link.href=url;link.download='smith-ringkasan-revisi-'+r.revision+(format==='word'?'.docx':'.json');document.body.append(link);link.click();link.remove()
+      setTimeout(()=>URL.revokeObjectURL(url),1000);status('Ringkasan dibuat. Simpan salinan dengan aman.')
     }else{
       const report=$('report')
       report.replaceChildren(node('h1',r.title),node('p',r.kind),node('p','Revisi '+r.revision+' · '+r.at),node('p','Sidik paket: '+r.fingerprint),node('h2','Kronologi'))
@@ -108,6 +110,7 @@ async function exportCurrent(format){
   }catch(err){status(err.message)}
 }
 $('json').addEventListener('click',()=>exportCurrent('json'))
+$('word').addEventListener('click',()=>exportCurrent('word'))
 $('pdf').addEventListener('click',()=>exportCurrent('pdf'))
 window.addEventListener('afterprint',()=>$('report').replaceChildren())
 render()
