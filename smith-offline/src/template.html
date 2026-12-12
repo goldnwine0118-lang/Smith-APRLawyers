@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'sha256-STYLE_HASH'">
+<title>Smith | Ruang Perkara Lokal</title>
+<style>STYLE_SOURCE</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span aria-hidden="true">S</span><div><strong>Smith</strong><small>Ruang perkara lokal</small></div></div><span class="tag">DRAF UJI • OFFLINE</span></div></header>
+<main id="workspace">
+<section class="hero"><p class="eyebrow">WORKSPACE HUKUM / EDISI OFFLINE</p><h1>Paket perkara</h1><p>Susun kronologi, tinjau bukti satu per satu, lalu simpan ringkasan manual yang telah disetujui.</p></section>
+<aside class="notice"><strong>Gunakan data sintetis.</strong> Tanpa login, AI, penyimpanan permanen, atau pengiriman ke server. Menutup atau memuat ulang halaman menghapus sesi; ekspor menghasilkan salinan lokal yang tidak terenkripsi.</aside>
+<div id="status" role="status" aria-live="polite"></div>
+<div class="layout">
+<section class="panel casebar" aria-labelledby="case-title"><h2 id="case-title">Perkara</h2><form id="case-form"><label for="case-name">Judul perkara contoh</label><input id="case-name" maxlength="120" required><button>Buat perkara</button></form><label for="cases">Perkara aktif</label><select id="cases"></select></section>
+<div id="active">
+<div class="summary"><div><p class="eyebrow">PERKARA AKTIF</p><h2 id="title"></h2></div><span class="tag" id="revision"></span></div>
+<section class="panel"><div class="section-title"><span>01</span><h2>Kronologi</h2></div><form id="event-form"><div class="row"><label>Tanggal<input name="date" type="date" required></label><label>Kategori<select name="category"><option>Fakta</option><option>Keterangan</option><option>Dugaan</option></select></label></div><label>Sumber<input name="source" maxlength="240" required placeholder="Contoh: catatan rapat, hal. 2"></label><label>Catatan<textarea name="note" maxlength="3000" rows="3" required></textarea></label><button>Tambah catatan</button></form><ol id="events"></ol></section>
+<section class="panel"><div class="section-title"><span>02</span><h2>Checklist bukti</h2></div><p>TXT, MD, CSV, JSON UTF-8. Maksimal 1 MiB per berkas dan 20 berkas per perkara. DOCX dan PDF belum didukung.</p><label for="evidence">Baca salinan dari perangkat</label><input id="evidence" type="file" multiple><ul id="files"></ul></section>
+<section class="panel"><div class="section-title"><span>03</span><h2>Persetujuan dan ekspor</h2></div><p>Setiap perubahan kronologi atau berkas membatalkan persetujuan paket sebelumnya.</p><p id="review-info"></p><div class="actions"><button id="approve" type="button">Setujui paket saat ini</button><button id="json" type="button" class="secondary">Unduh ringkasan JSON</button><button id="pdf" type="button" class="secondary">Cetak / Simpan PDF</button></div></section>
+</div></div></main><article id="report" aria-label="Ringkasan manual"></article>
+<footer>Smith • Pratinjau untuk pengujian lokal. Tidak terhubung ke Smith produksi.</footer>
+<script>SCRIPT_SOURCE</script>
+</body></html>
