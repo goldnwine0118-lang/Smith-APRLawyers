@@ -77,6 +77,7 @@ async function send(){
     else if(event.type==='sources')sources=event.rows;
     else if(event.type==='timeline'){
      const details=el('details','','sources'),list=el('ol');
+     details.open=true;scroll();
      details.append(el('summary','Kronologi dari tanggal dalam bukti · '+event.rows.length));
      for(const row of event.rows)list.append(el('li',row.date+' · ['+row.ref+'] '+row.quote));
      details.append(list);answer.insertBefore(details,output);

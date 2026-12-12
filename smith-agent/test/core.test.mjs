@@ -17,7 +17,7 @@ test('literal search and valid sorted dates retain line IDs',()=>{
 });
 test('only allowed tool executes; bounded plan and grounded streaming synthesis',async()=>{
  let calls=0;const events=[];
- await runAgent({...input(),model:'fixture',emit:x=>events.push(x),call:async(body,sig,delta)=>{
+ await runAgent({...input(),messages:[{role:'user',content:'Telaah dokumen ini.'}],model:'fixture',emit:x=>events.push(x),call:async(body,sig,delta)=>{
   calls++;
   if(calls===1)return {message:{tool_calls:[{function:{name:'shell',arguments:{command:'no'}}},{function:{name:'susun_kronologi',arguments:{}}}]}};
   if(calls===2)return {message:{}};
@@ -29,4 +29,12 @@ test('only allowed tool executes; bounded plan and grounded streaming synthesis'
 });
 test('one chat with no files requires no tool round',async()=>{
  let c=0;await runAgent({messages,files:[],model:'fixture',emit:()=>{},call:async(body,sig,delta)=>{c++;a.equal(body.stream,true);a.equal(body.tools,undefined);delta('Halo');}});a.equal(c,1);
+});
+
+test('explicit chronology returns evidence before inference in one model request',async()=>{
+ const events=[];let count=0;
+ await runAgent({...input(),model:'fixture',emit:x=>events.push(x),call:async(body,sig,delta)=>{
+  count++;a.equal(body.stream,true);a.equal(events.at(-1).type,'timeline');delta('Draf');
+ }});
+ a.equal(count,1);a.deepEqual(events.find(e=>e.type==='timeline').rows.map(r=>r.ref),['B1:2','B1:1']);
 });
