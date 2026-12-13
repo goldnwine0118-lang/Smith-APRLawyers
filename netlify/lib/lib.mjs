@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import Anthropic from '@anthropic-ai/sdk'
+import { authenticateWith } from './auth-security.mjs'
 
 export const db = () =>
   createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -30,15 +31,8 @@ export const webSearchEnabled = () => aiProvider() !== 'openrouter' || process.e
 
 // Memverifikasi token pengguna; mengembalikan { user, profile } atau null
 export async function authenticate(req) {
-  const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '')
-  if (!token) return null
-  const supabase = db()
-  const { data, error } = await supabase.auth.getUser(token)
-  if (error || !data?.user) return null
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).single()
-  return { user: data.user, profile }
+  return authenticateWith(req, db)
 }
-
 export const isStaff = (profile) => ['owner', 'lawyer', 'staff'].includes(profile?.role)
 
 // Token untuk panggilan antar-fungsi (learn-daily -> smith-background). Diturunkan dari
@@ -50,8 +44,8 @@ export function internalToken() {
 export function isInternal(req) {
   const expected = internalToken()
   const got = req.headers.get('x-smith-internal') || ''
-  if (!expected || got.length !== expected.length) return false
-  return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected))
+  if (!expected || !/^[a-f0-9]{64}$/.test(got)) return false
+  return crypto.timingSafeEqual(Buffer.from(got, 'hex'), Buffer.from(expected, 'hex'))
 }
 
 // Kelengkapan konfigurasi server (hanya ya/tidak, tanpa nilai rahasia)
@@ -75,15 +69,18 @@ export function todayJakarta() {
 
 // Domain yang dianggap sumber resmi untuk penandaan kepercayaan
 const OFFICIAL = [
-  'peraturan.go.id', 'jdih.', 'mahkamahagung.go.id', 'putusan3.mahkamahagung.go.id',
+  'peraturan.go.id', 'mahkamahagung.go.id', 'putusan3.mahkamahagung.go.id',
   'mkri.id', 'setneg.go.id', 'dpr.go.id', 'kemenkum.go.id', 'ahu.go.id', 'bpk.go.id',
   'ojk.go.id', 'bi.go.id', 'atrbpn.go.id', 'komisiyudisial.go.id',
 ]
 export function tierFor(url) {
   if (!url) return 'user'
   try {
-    const host = new URL(url).hostname
-    return OFFICIAL.some((d) => host.includes(d)) ? 'official' : 'secondary'
+    const parsed = new URL(url)
+    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) return 'secondary'
+    const host = parsed.hostname.toLowerCase().replace(/\.$/, '')
+    const isJdih = host === 'jdih.go.id' || (host.startsWith('jdih.') && host.endsWith('.go.id'))
+    return isJdih || OFFICIAL.some((d) => host === d || host.endsWith('.' + d)) ? 'official' : 'secondary'
   } catch {
     return 'secondary'
   }

@@ -1,3 +1,4 @@
+import { readJsonObject } from '../lib/request-security.mjs'
 import crypto from 'node:crypto'
 import { db, authenticate, isStaff, json } from '../lib/lib.mjs'
 import { createSnap } from '../lib/midtrans.mjs'
@@ -12,8 +13,8 @@ export default async (req) => {
   if (!auth) return json({ error: 'unauthorized' }, 401)
   if (!isStaff(auth.profile)) return json({ error: 'forbidden' }, 403)
 
-  let body
-  try { body = await req.json() } catch { return json({ error: 'bad request' }, 400) }
+  const body = await readJsonObject(req)
+  if (!body) return json({ error: 'bad request' }, 400)
   const amount = Number(body.amount)
   const payerName = String(body.payer_name || '').trim().slice(0, 80)
   const payerEmail = String(body.payer_email || '').trim().slice(0, 120)

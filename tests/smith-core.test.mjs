@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chooseExecution, estimateTravel, auditEntry, verifyAudit } from '../netlify/lib/smith-core.mjs';
+test('private data never selects cloud',()=>{assert.equal(chooseExecution({classification:'confidential',localAvailable:false,freeCloudApproved:true}),'manual');assert.equal(chooseExecution({classification:'internal',localAvailable:true}),'local')});
+test('public cloud requires explicit approval',()=>{assert.equal(chooseExecution({classification:'public'}),'manual');assert.equal(chooseExecution({classification:'public',freeCloudApproved:true}),'approved-free-cloud');assert.throws(()=>chooseExecution({classification:'unknown'}))});
+test('trip estimate and validation',()=>{assert.deepEqual(estimateTravel({days:2,travelers:2,transport:100000,lodging:200000,meals:50000,contingency:10}),{currency:'IDR',subtotal:800000,total:880000,estimateOnly:true});assert.throws(()=>estimateTravel({days:0,travelers:1}));assert.throws(()=>estimateTravel({days:2,travelers:1,meals:-1}))});
+test('audit detects tampering and truncation with independent head',()=>{const z='0'.repeat(64);const a=auditEntry({sequence:0,previousHash:z,agent:'researcher',action:'read',inputDigest:z,outputDigest:z,timestamp:'2026-12-08T00:00:00Z'});assert.equal(verifyAudit([a],a.hash),true);assert.equal(verifyAudit([],a.hash),false);a.payload[3]='write';assert.equal(verifyAudit([a],a.hash),false)});

@@ -1,3 +1,4 @@
+import { readJsonObject } from '../lib/request-security.mjs'
 // Fungsi latar belakang (hingga 15 menit): obrolan, analisis kasus, belajar mandiri, belajar dari draft.
 import mammoth from 'mammoth'
 import { db, anthropic, MODEL, webSearchEnabled, authenticate, isStaff, isInternal, json, tierFor } from '../lib/lib.mjs'
@@ -534,8 +535,9 @@ async function learnDraftJob(body) {
 }
 
 export default async (req) => {
-  let body
-  try { body = await req.json() } catch { return json({ error: 'bad request' }, 400) }
+  if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
+  const body = await readJsonObject(req)
+  if (!body) return json({ error: 'bad request' }, 400)
   if (isInternal(req) && body.job === 'learn') { await learnJob(body); return json({ ok: true }) }
 
   const auth = await authenticate(req)

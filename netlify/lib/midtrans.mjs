@@ -1,4 +1,4 @@
-import crypto from 'node:crypto'
+import { verifyPaymentSignature, isPaidStatus } from './payment-security.mjs'
 
 // Midtrans Snap. Server key hanya ada di environment Netlify, tidak pernah dikirim ke browser.
 const prod = () => process.env.MIDTRANS_IS_PRODUCTION === 'true'
@@ -29,12 +29,10 @@ export async function getStatus(orderId) {
   return res.json()
 }
 
-// signature_key = SHA512(order_id + status_code + gross_amount + server_key)
+// Prefer the dedicated Midtrans webhook secret; legacy fallback only if not configured.
 export function validSignature(n) {
-  if (!n?.signature_key || !n.order_id || !n.status_code || !n.gross_amount) return false
-  const expected = crypto.createHash('sha512').update(n.order_id + n.status_code + n.gross_amount + key()).digest('hex')
-  const a = Buffer.from(expected), b = Buffer.from(String(n.signature_key))
-  return a.length === b.length && crypto.timingSafeEqual(a, b)
+  const secret = process.env.MIDTRANS_SIGNATURE_SECRET_KEY || process.env.MIDTRANS_SERVER_KEY
+  return verifyPaymentSignature(n, secret)
 }
 
-export const isPaid = (s) => s.transaction_status === 'settlement' || (s.transaction_status === 'capture' && s.fraud_status === 'accept')
+export const isPaid = isPaidStatus
