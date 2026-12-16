@@ -6,6 +6,8 @@ Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
 Gunakan Node.js 22 atau 24. Jalankan `npm ci`, `npm test`, lalu `npm run build`.
 Tes proxy memakai respons tiruan dan tidak memerlukan akun atau kunci API.
+Untuk membuka halaman masuk dengan `npm run preview`, isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` di `.env.local` sebelum build. Tanpa keduanya, Smith menampilkan petunjuk konfigurasi. Preview Vite hanya menyajikan frontend.
+
 ## 1. Supabase
 1. Buat proyek di supabase.com.
 2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, `supabase/03-unduhan-pembayaran.sql`, `supabase/04-v2.sql`, dan `supabase/05-buku-dana.sql`.

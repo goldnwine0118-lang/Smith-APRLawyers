@@ -8,6 +8,8 @@ const EN = {
   'Keluar': 'Sign out', 'Memuat…': 'Loading…', 'Hapus': 'Delete', 'Simpan': 'Save', 'Batal': 'Cancel', 'Baru': 'New',
   'Tersimpan.': 'Saved.', 'Memproses…': 'Processing…',
   // login
+  'Konfigurasi Supabase belum lengkap.': 'Supabase configuration is incomplete.',
+  'Minta administrator mengatur kedua variabel ini lalu membangun ulang aplikasi.': 'Ask your administrator to set both variables below and rebuild the app.',
   'Asisten hukum digital APR Lawyers': 'APR Lawyers digital legal assistant', 'Nama lengkap': 'Full name', 'Email': 'Email',
   'Kata sandi': 'Password', 'Masuk': 'Sign in', 'Daftar': 'Sign up', 'Belum punya akun? Daftar': "Don't have an account? Sign up",
   'Sudah punya akun? Masuk': 'Already have an account? Sign in',
