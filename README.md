@@ -2,6 +2,10 @@
 
 Web app asisten hukum (React + Netlify Functions + Supabase + Claude).
 
+## Uji lokal
+
+Gunakan Node.js 22 atau 24. Jalankan `npm ci`, `npm test`, lalu `npm run build`.
+Tes proxy memakai respons tiruan dan tidak memerlukan akun atau kunci API.
 ## 1. Supabase
 1. Buat proyek di supabase.com.
 2. SQL Editor: jalankan `supabase/schema.sql`, lalu `supabase/seed.sql`, `supabase/02-progres-dana.sql`, `supabase/03-unduhan-pembayaran.sql`, `supabase/04-v2.sql`, dan `supabase/05-buku-dana.sql`.
@@ -54,4 +58,3 @@ Deploy Netlify lebih dulu dan pastikan endpoint `/.netlify/functions/health` mer
 - `MIDTRANS_SERVER_KEY` dan `SUPABASE_SERVICE_ROLE_KEY` hanya disimpan di Netlify, jangan pernah diberi awalan `VITE_`.
 - Semua dokumen keluar harus ditinjau dan ditandatangani advokat. Smith menandai rujukan hukum [TERVERIFIKASI] atau [PERLU DIVERIFIKASI].
 - Jangan unggah NIK atau nomor rekening ke Memori. Bucket `signatures` hanya dibaca fungsi server.
-- Kode diperiksa dengan esbuild dan diuji di browser dengan database tiruan; build penuh (`npm install`, `vite build`) dijalankan di Netlify.

@@ -53,8 +53,9 @@ export default async function handler(req, res) {
   try {
     const upstream = await fetch(target, { method: req.method, headers, body })
     res.statusCode = upstream.status
+    // fetch already decodes compressed bodies. Do not label decoded bytes as compressed.
     for (const [key, value] of upstream.headers) {
-      if (!['connection', 'content-length', 'keep-alive', 'transfer-encoding', 'upgrade'].includes(key)) {
+      if (!['connection', 'content-encoding', 'content-length', 'keep-alive', 'transfer-encoding', 'upgrade'].includes(key)) {
         res.setHeader(key, value)
       }
     }
