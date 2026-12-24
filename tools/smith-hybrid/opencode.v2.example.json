@@ -1,0 +1,17 @@
+{
+  "providers": {
+    "smith-local": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "Smith Local",
+      "settings": {
+        "baseURL": "http://127.0.0.1:11436/v1"
+      },
+      "models": {
+        "smith-local": {
+          "name": "Qwen3 1.7B (CPU)"
+        }
+      }
+    }
+  },
+  "model": "smith-local/smith-local"
+}

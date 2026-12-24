@@ -1,0 +1,13 @@
+{
+  "providers": {
+    "classai": {
+      "package": "aisdk:@ai-sdk/openai-compatible",
+      "name": "Classai Router",
+      "settings": {
+        "baseURL": "https://router.classai.id/v1",
+        "apiKey": "{env:CLASSAI_API_KEY}"
+      },
+      "models": {}
+    }
+  }
+}

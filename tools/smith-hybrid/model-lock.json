@@ -1,0 +1,10 @@
+{
+  "model": "Qwen3-1.7B-Q4_K_M.gguf",
+  "source": "https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/resolve/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf",
+  "sha256": "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5",
+  "size": 1282439264,
+  "license": "Apache-2.0",
+  "runtime": "b13706",
+  "runtimeLinuxX64Sha256": "08e18ed1329cfde9c86605ca414719e9de5079872a85f7dcfbd0e56ab769385d",
+  "runtimeMacArm64Sha256": "31b680bccede959f12fdae5e0e873160be0c075d068a352a8e5d68441080aceb"
+}
