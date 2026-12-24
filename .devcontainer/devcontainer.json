@@ -1,0 +1,11 @@
+{
+  "name": "Smith Free-First Development",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "hostRequirements": { "cpus": 2, "memory": "8gb", "storage": "32gb" },
+  "postCreateCommand": "bash tools/smith-hybrid/setup.sh",
+  "portsAttributes": {
+    "4173": { "label": "Smith frontend preview", "onAutoForward": "ignore" },
+    "11436": { "label": "Private local AI pilot", "onAutoForward": "ignore" }
+  },
+  "remoteUser": "node"
+}
