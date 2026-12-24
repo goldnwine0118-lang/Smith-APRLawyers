@@ -8,7 +8,12 @@
       },
       "models": {
         "smith-local": {
-          "name": "Qwen3 1.7B (CPU)"
+          "name": "Qwen3 1.7B (CPU)",
+          "limit": {
+            "context": 4096,
+            "output": 256
+          },
+          "tool_call": false
         }
       }
     }
@@ -16,5 +21,6 @@
   "enabled_providers": [
     "smith-local"
   ],
-  "model": "smith-local/smith-local"
+  "model": "smith-local/smith-local",
+  "permission": "deny"
 }

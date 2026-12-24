@@ -23,3 +23,7 @@ console.log(await r.chat({messages:[{role:'user',content:'6 + 7 = berapa?'}]}));
 ```
 
 Dokumentasi: [llama.cpp](https://github.com/ggml-org/llama.cpp), [model/metadata](https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF), [OpenCode V1/V2](https://opencode.ai/docs/migrate-v1/), [Hermes](https://hermes-agent.nousresearch.com/).
+
+Untuk pekerjaan rahasia, gunakan `SMITH_LOCAL_API_KEY` yang independen dan disediakan secara aman melalui environment; jangan gunakan kunci Classai sebagai token lokal. Runtime membatasi CORS ke origin localhost dan tidak memperbolehkan credentials lintas origin. Konfigurasi klien lokal harus membawa bearer lokal yang sama.
+
+Untuk pilot OpenCode V1 terisolasi gunakan context 4096 pada llama-server; contoh konfigurasi berisi `permission: deny`, model lokal saja, dan tidak mengaktifkan tool calling. Tes CLI menghasilkan jawaban sintetis; V2 belum dijalankan.
