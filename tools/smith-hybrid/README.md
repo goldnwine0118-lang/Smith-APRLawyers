@@ -27,3 +27,5 @@ Dokumentasi: [llama.cpp](https://github.com/ggml-org/llama.cpp), [model/metadata
 Untuk pekerjaan rahasia, gunakan `SMITH_LOCAL_API_KEY` yang independen dan disediakan secara aman melalui environment; jangan gunakan kunci Classai sebagai token lokal. Runtime membatasi CORS ke origin localhost dan tidak memperbolehkan credentials lintas origin. Konfigurasi klien lokal harus membawa bearer lokal yang sama.
 
 Untuk pilot OpenCode V1 terisolasi gunakan context 4096 pada llama-server; contoh konfigurasi berisi `permission: deny`, model lokal saja, dan tidak mengaktifkan tool calling. Tes CLI menghasilkan jawaban sintetis; V2 belum dijalankan.
+
+Hermes upstream resmi berhasil memasang dependency terkunci di Linux, tetapi gateway IPC ditolak oleh lingkungan pilot; jangan mengubah kontrol keamanan untuk memaksa. Contoh `hermes.local.example.yaml` hanya untuk profil baru uji sintetis, tidak otomatis diaktifkan; konfigurasi local-only penuh dan delegasi belum terbukti.

@@ -1,0 +1,23 @@
+# Example for a NEW isolated Hermes profile, not an overwrite of the user's profile.
+# Before enabling real workload, audit helper/auxiliary routes and disable paid/cloud fallback.
+model:
+  default: smith-local
+  provider: custom
+  base_url: http://127.0.0.1:11436/v1
+  context_length: 8192
+  streaming: false
+compression:
+  enabled: false
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+auxiliary:
+  title_generation:
+    enabled: false
+    model_upgrade_enabled: false
+  compression:
+    provider: custom
+    model: smith-local
+    base_url: http://127.0.0.1:11436/v1
+platform_toolsets:
+  cli: [todo]
