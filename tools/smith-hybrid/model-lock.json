@@ -6,5 +6,6 @@
   "license": "Apache-2.0",
   "runtime": "b13706",
   "runtimeLinuxX64Sha256": "08e18ed1329cfde9c86605ca414719e9de5079872a85f7dcfbd0e56ab769385d",
+  "runtimeLinuxArm64Sha256": "3023fed766c23ce40f8741ed1a221a1aa31a4469f6d42973618daa962c6f0f60",
   "runtimeMacArm64Sha256": "31b680bccede959f12fdae5e0e873160be0c075d068a352a8e5d68441080aceb"
 }
