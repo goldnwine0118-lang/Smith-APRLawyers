@@ -14,6 +14,10 @@ export function createFreeSupportRouter({
   local=createLocalRouter(), fetchImpl=fetch, secrets={}, verifyFreeAccount=async()=>null, now=Date.now
 }={}) {
   const active=new Map();
+  // Conservative single-process pilot admission budget. Never restore capacity
+  // from later snapshots or failed/uncertain HTTP requests. Provider-side hard
+  // no-overage controls remain mandatory; this is not a distributed ledger.
+  const remainingByProvider=new Map();
   async function dispatch(messages,maxTokens,classification,mode) {
     // Unknown or confidential never leaves localhost. Classification is supplied
     // by a trusted caller for synthetic/public data, not inferred from text.
@@ -25,16 +29,23 @@ export function createFreeSupportRouter({
       let proof;
       try { proof=await verifyFreeAccount(provider,c.model); } catch { continue; }
       if (!proof || proof.provider!==provider || proof.model!==c.model ||
-          proof.plan!=='free' || proof.paidFallbackDisabled!==true ||
+          proof.plan!=='free' || proof.paidFallbackDisabled!==true || proof.hardNoOverage!==true ||
           proof.maxAdditionalCostRupiah!==0 || !Number.isFinite(proof.checkedAt) ||
           now()-proof.checkedAt>900000 || proof.checkedAt>now() ||
-          !Number.isSafeInteger(proof.remainingRequests)||proof.remainingRequests<=0) continue;
+          !Number.isSafeInteger(proof.remainingRequests)||proof.remainingRequests<0) continue;
       let endpoint=c.endpoint;
       if(provider==='cloudflare'){
         const id=secrets.CLOUDFLARE_ACCOUNT_ID;
         if(typeof id!=='string'||!/^[a-f0-9]{32}$/i.test(id))continue;
         endpoint=`https://api.cloudflare.com/client/v4/accounts/${id}/ai/v1/chat/completions`;
       }
+      // No await between reading and decrementing; distinct concurrent prompts
+      // cannot reuse the same proof in this router instance. New snapshots may
+      // reduce, but never increase, the remaining process-local budget.
+      const remaining=Math.min(remainingByProvider.get(provider)??proof.remainingRequests,proof.remainingRequests);
+      remainingByProvider.set(provider,remaining);
+      if(remaining<=0)continue;
+      remainingByProvider.set(provider,remaining-1);
       const payload={model:c.model,messages,max_tokens:maxTokens,stream:false,temperature:0};
       if(provider==='openrouter') payload.provider={max_price:{prompt:0,completion:0,request:0},data_collection:'deny'};
       // Never substitute expensive model IDs or alternate endpoints; no forwarding
